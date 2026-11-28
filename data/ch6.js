@@ -196,7 +196,6 @@
     { speaker: '劉備', text: '好。備擇日，親往臥龍岡。', set: { ch6_xushu_rec: true }, act: { recruit: 'xushu' } },
     { speaker: '', text: '【徐庶加入隊伍。目標：越過襄陽以東的關門，前往隆中。】' }
   ]);
-  S.ch6_note = [{ speaker: '', text: '【第六章前半　三顧茅廬　完】（博望坡之戰與新野守城，將在後續版本登場。）' }];
 
   // ================= 樊城 =================
   P('fancheng', 'fc_sunqian', '孫乾', 10, 12, 10, 'down', { dialogue: 'c6_sunqian0', alts: [{ flag: 'ch6_fast', dialogue: 'c6_sunqian2' }, { flag: 'ch6_v2', dialogue: 'c6_sunqian1' }] });
@@ -320,7 +319,7 @@
     { speaker: '諸葛貓妖', text: '（……喵。他不知道，那一頁是我。）' },
     { speaker: '', text: '（諸葛亮收拾書卷，將草廬託付給弟弟諸葛均，隨劉備一行下山。）', set: { ch6_zhuge_join: true }, act: { recruit: 'zhugeliang' } },
     { speaker: '', text: '【諸葛亮加入隊伍！】' },
-    { speaker: '', text: '【第六章前半　三顧茅廬　完】（博望坡之戰、新野守城，將在後續版本登場。）' }
+    { speaker: '', text: '【三顧茅廬　完。目標：回樊城，找孫乾。夏侯惇的大軍，已經在路上了。】' }
   ]);
 
   // ================= 主線任務 =================
@@ -332,5 +331,5 @@
     { done: 'ch6_fast', title: '回樊城，找孫乾商量第三次拜訪', world: 'world6', to: 'fancheng', where: '樊城', hint: '樊城在大地圖北邊。孫乾站在城中。' },
     { done: 'ch6_zhuge_join', title: '三顧臥龍岡，請孔明出山', world: 'world6', to: 'longzhong', where: '隆中（草廬）', hint: '進入隆中村子裡最靠西的草廬，孔明在裡面午睡。' }
   );
-  D.mainQuestEnd = '第六章前半已完成，諸葛亮加入。博望坡之戰與新野守城，將在後續版本登場。';
+  D.mainQuestEnd = '三顧茅廬完成，諸葛亮加入。博望坡、八門金鎖陣、火燒新野請見 ch6b.js。';
 })();

@@ -76,7 +76,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('menu -> status', (await st()).scene === 'StatusScene');
   await tap('z'); await tap('ArrowDown'); await tap('z');   // 角色資料是唯讀，不能配點
   s = await st();
-  check('status is read-only: atk 13, int 13, no points', s.nyao.atk === 13 && s.nyao.int === 13 && s.nyao.points === undefined, s.nyao);
+  check('status is read-only: fixed stats, no points', s.nyao.atk === 100 && s.nyao.int === 100 && s.nyao.points === undefined, s.nyao);
   await shot('6_status');
   await tap('x'); await tap('x');
   check('status/menu close back to map', (await st()).scene === 'MapScene');
@@ -90,7 +90,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await tap('z');
   await shot('7_save');
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('chuanyue-sanguo-v1-slot0') || 'null'));
-  check('slot 1 written with position/stats/flags', !!stored && stored.pos.x === 16 && stored.pos.y === 9 && stored.party[0].atk === 13 && stored.flags.route === 'wit', stored && { pos: stored.pos, atk: stored.party[0].atk });
+  check('slot 1 written with position/stats/flags', !!stored && stored.pos.x === 16 && stored.pos.y === 9 && typeof stored.party[0].atk === 'number' && stored.flags.route === 'wit', stored && { pos: stored.pos, atk: stored.party[0].atk });
   await tap('x');
 
   // door warp: up to row 5, left along it to x=5, then up into the door at (5,4)
@@ -117,7 +117,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await tap('ArrowDown'); await tap('Enter');       // back to slot 1 (wraps): valid
   await sleep(400);
   s = await st();
-  check('valid save restores map, position, stats and flags', s.scene === 'MapScene' && s.map === 'zhuoxian' && s.pos.x === 16 && s.pos.y === 9 && s.nyao.atk === 13 && s.nyao.int === 13 && s.flags.route === 'wit', s);
+  check('valid save restores map, position, stats and flags', s.scene === 'MapScene' && s.map === 'zhuoxian' && s.pos.x === 16 && s.pos.y === 9 && s.nyao.atk === 60 && s.nyao.int === 225 && s.flags.route === 'wit', s);
   await shot('10_loaded');
 
   // window resize keeps integer scaling

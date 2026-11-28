@@ -18,7 +18,7 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     const full = dmg(); a.hp = Math.round(a.hpMax * 0.2); const low = dmg();
     o.full = full; o.low = low; o.troop = full > low * 1.5 && low >= 1;
     // 基本傷害：防禦極高也有傷
-    t.def = 99999; a.hp = a.hpMax; o.floor = dmg() > 5;
+    t.def = 99999; a.hp = a.hpMax; o.floor = dmg() >= 2;
     // 毒按目前兵力
     b = mk(g); t = b.enemies[0]; t.hp = 1000; t.hpMax = 5000; t.dot = { pct: 0.1, turns: 2 }; BL.statusEvents(b); o.dot = t.hp;
     // 策反計：反彈
@@ -31,7 +31,7 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     const ev = BL.perform(b, t, { type: 'skill', skill: 't_fire', target: a }); o.sealedMsg = ev.some(e => e.text && /禁策/.test(e.text));
     // 將領加成
     const bid = Object.keys(B.enemies).find(k => B.enemies[k].boss), e = B.enemies[bid];
-    const bb = mk([bid]); o.bossBoost = bb.enemies[0].hp > e.hp && bb.enemies[0].atk > e.atk;
+    const bb = mk([bid]); o.bossBoost = bb.enemies[0].atk > e.atk;
     // 經驗曲線
     o.exp2 = BL.expNeed(2); o.exp10 = BL.expNeed(10);
     o.skillText = BL.skillText(Object.assign({ id: 'x' }, B.skills.sx_reflect)) + '|' + BL.skillText(Object.assign({ id: 'y' }, B.skills.sx_seal));

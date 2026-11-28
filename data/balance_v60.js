@@ -1,7 +1,8 @@
 // v0.60.0 戰鬥平衡：將領更強、更常成群出現、新計謀（策反計＝計謀反彈、禁策計＝封住計謀）
 (function () {
   const D = window.DATA, B = D.battle, SK = B.skills;
-  B.generalBoost = { hp: 1.15, atk: 1.35, int: 1.2, def: 1.1 };   // 所有將領（頭目與無名將領）進場時的能力加成
+  // 將領進場加成：頭目原本就調過強度，只小幅加強；無名將領（帶計謀的）加成較大
+  B.generalBoost = { boss: { hp: 1, atk: 1.12, int: 1.1, def: 1.03 }, gen: { hp: 1.1, atk: 1.25, int: 1.15, def: 1.05 } };
   B.rematchRate = 0.12;     // 打倒過的將領殘部再度出現
   B.wildGenRate = 0.28;     // 一到兩位無名將領帶隊
   B.allGenRate = 0.07;      // 五位全是將領

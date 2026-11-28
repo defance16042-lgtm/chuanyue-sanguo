@@ -276,3 +276,11 @@ CI 使用 Node.js 22。Playwright 需安裝 Chromium 才能執行瀏覽器測試
 ## v0.61.3
 - 修主線卡關：scenes.js visible() 新增 `showIfGuest`（NPC 的 showIf 未滿足時，若該角色 id 在隊伍中仍顯示）；maps.js 洛陽廢墟 徐榮加 showIfGuest:'caocao'。原因：助戰角色在隊時，同名 NPC（曹操）被隱藏，ly_caocao_go 永遠不會設。tests/luoyang_guest_test.js 新增。
 - 已審查：其他與助戰同名的 NPC（鄒靖/盧植/許攸/張郃）都有 hideIf guest/join 旗標，不會卡。
+
+## v0.62.0（固定能力值＋新傷害公式＋歷史同場名將＋第六章博望坡/八門金鎖陣/火燒新野）
+- 能力值固定：data/stats_v62.js（D.fixedStats 我軍、D.nyaoStats 貓妖路線）、data/stats_v62_enemy.js（由 tools/gen_stats62.js + tools/hist62.json 產生；hist=歷史值給偵察顯示，atk/int=戰場值，依原關卡難度換算且夾在 0.88~1.05 倍內，呂布最高）。呂布武力 255、張飛 253、關羽 250、孔明智力 255、貓妖智將智力 225／武將武力 225（另一項 60）。
+- 升級只長兵力(hp)與戰術點(tp)，不再長能力（battle_logic gainExp）；Game.fixedOf/base/recalc 讀取固定值，舊存檔載入時自動套用。
+- 公式：我軍 武力/智力 × Game.statScale(兵力上限^0.55/182)；物理=((武力×2×兵力換算＋武器攻擊)×地形×殘兵係數−防禦×…)；計謀=(智力×2.2＋武器攻擊×0.25)×… − 防禦×0.6；傷害只靠裝備與兵力提升。
+- data/hist_groups_v62.js：boss13/14/15/16/27/28 改成歷史同場名將（_e 副將版本）；B.histEscort 限制被打敗的將領只有歷史同陣營才會再出戰護衛。
+- 第六章批次 2 第一部分：data/ch6b.js 博望坡(boss26 夏侯惇/于禁/李典)、八門金鎖陣(boss27)、火燒新野(boss28)；夏侯惇/于禁/李典造型。
+- tests/stats_test.js 新增；balance/battle/equip 等測試改為新規則。sim_ch3.js 會設定 route。

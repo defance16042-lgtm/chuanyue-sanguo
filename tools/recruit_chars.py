@@ -44,4 +44,8 @@ RC = [
     # ---- 第六章人物（地圖第 70 列起、戰鬥第 64 列起）
     ("xushu",     dict(pal=P(0, BLK, (70, 90, 110), (210, 200, 150)), beard=None, wild=False, hat=(58, 76, 96)), "sword"),
     ("zhugeliang", dict(pal=P(0, BLK, (226, 226, 214), (60, 120, 110)), beard="short", wild=False, hat=(60, 120, 110)), "fan"),
+    # ---- 第六章後半（地圖第 72 列起、戰鬥第 66 列起）
+    ("xiahoudun", dict(pal=P(2, BLK, (50, 62, 110), (210, 200, 130)), beard="short", wild=False, hat=(40, 50, 92), plume=(190, 60, 50)), "spear"),
+    ("yujin",     dict(pal=P(1, BLK, (84, 92, 120), (200, 200, 214)), beard="short", wild=False, hat=(66, 74, 100)), "sabre"),
+    ("lidian",    dict(pal=P(0, BLK, (90, 120, 104), (220, 210, 150)), beard=None, wild=False, hat=(70, 98, 84)), "spear"),
 ]

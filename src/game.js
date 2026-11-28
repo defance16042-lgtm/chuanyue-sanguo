@@ -5,7 +5,24 @@
 
   // 防禦由兵力換算，不是獨立能力
   // 基本防禦＝兵力×8%＋守備÷4（裝備與特性另外加）
-  Game.recalc = function (m) { m.def = Math.round(m.hpMax * 0.08 + (m.grd || 0) / 4); return m; };
+  // 固定能力值（v0.62）：武將的武力、智力、統率、速度、運氣、守備依歷史固定，升級不再成長
+  Game.fixedOf = function (m) {
+    const ID = ['atk', 'int', 'lead', 'spd', 'luck', 'grd'];
+    if (m.id === 'nyao' && D.nyaoStats) {
+      const s = D.nyaoStats, r = (Game.flags && Game.flags.route) || 'none', ai = s[r] || s.none;
+      return { atk: ai[0], int: ai[1], lead: s.lead, spd: s.spd, luck: s.luck, grd: s.grd };
+    }
+    const f = D.fixedStats && D.fixedStats[m.id]; if (!f) return null;
+    const o = {}; ID.forEach(function (k, i) { o[k] = f[i]; }); return o;
+  };
+  Game.base = function (m, key) { const f = Game.fixedOf(m); return f && f[key] != null ? f[key] : (m[key] || 0); };
+  // 兵力換算：武力、智力的戰場發揮隨兵力上限（等級）提高，每級只長兵力，所以能力值固定、傷害仍會隨兵力成長
+  Game.STAT_K = 182;
+  Game.statScale = function (m) { return Math.pow(Math.max(1, m.hpMax || 1), 0.55) / Game.STAT_K; };
+  Game.recalc = function (m) {
+    const f = Game.fixedOf(m); if (f) Object.keys(f).forEach(function (k) { m[k] = f[k]; });
+    m.def = Math.round(m.hpMax * 0.08 + (m.grd || 0) / 4); return m;
+  };
 
   // 裝備＋特性帶來的加成
   Game.bonus = function (m, key) {
@@ -23,7 +40,7 @@
   // 攻擊力＝武力×2＋裝備攻擊力；防禦力＝防禦（兵力、守備換算）＋裝備
   Game.eff = function (m, key) {
     if (key === 'pow') return Game.eff(m, 'atk') * 2 + Game.bonus(m, 'pow');
-    return (m[key] || 0) + Game.bonus(m, key);
+    return Game.base(m, key) + Game.bonus(m, key);
   };
   // 大頭像編號（沒有就回傳 -1）
   Game.portraitOf = function (m) { const c = D.characters[m.id]; return c && typeof c.portrait === 'number' ? c.portrait : -1; };
@@ -40,8 +57,8 @@
   Game.advisor = null;
   Game.formation = 'none';
   Game.advisorOf = function () { return Game.advisor ? (Game.party || []).filter(function (m) { return m.id === Game.advisor; })[0] || null : null; };
-  Game.tpBonusFromAdvisor = function () { const a = Game.advisorOf(); return a ? Math.floor(Game.eff(a, 'int') * 0.25) : 0; };
-  Game.tpMaxOf = function (m) { return (m.tpMax || 0) + 6 + Math.floor(Game.eff(m, 'int') / 6) + Game.tpBonusFromAdvisor(); };
+  Game.tpBonusFromAdvisor = function () { const a = Game.advisorOf(); return a ? Math.floor(Game.eff(a, 'int') * Game.statScale(a) * 0.25) : 0; };
+  Game.tpMaxOf = function (m) { return (m.tpMax || 0) + 6 + Math.floor(Game.eff(m, 'int') * Game.statScale(m) / 6) + Game.tpBonusFromAdvisor(); };
   Game.fullTp = function (m) { m.tp = Game.tpMaxOf(m); };
   Game.addGear = function (id, n) { Game.equipInv[id] = (Game.equipInv[id] || 0) + (n || 1); };
 

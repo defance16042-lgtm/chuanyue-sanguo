@@ -26,8 +26,9 @@
 
   function unitFromMember(m, i) {
     const G = root.Game, e = function (k) { return G && G.eff ? G.eff(m, k) : (m[k] || 0); };
+    const sc = G && G.statScale ? G.statScale(m) : 1;   // 兵力換算（固定能力值 × 兵力）
     return { side: 'party', idx: i, ref: m, id: m.id, name: m.name, hp: m.hp, hpMax: m.hpMax, tp: Math.min(m.tp, G && G.tpMaxOf ? G.tpMaxOf(m) : m.tpMax), tpMax: G && G.tpMaxOf ? G.tpMaxOf(m) : m.tpMax, wtype: BL.weaponTypeOf(m), isAdvisor: !!(G && G.advisor && G.advisor === m.id),
-      terr: (root.DATA.characters[m.id] || {}).terrain || {}, home: (root.DATA.characters[m.id] || {}).home || 'plain', atk: e('atk'), pow: G && G.bonus ? G.bonus(m, 'pow') : 0, int: e('int'), def: e('def'), spd: e('spd'), lead: e('lead'), luck: e('luck'), cha: e('lead'), buffs: {}, confused: 0, defending: false, escaped: false };
+      terr: (root.DATA.characters[m.id] || {}).terrain || {}, home: (root.DATA.characters[m.id] || {}).home || 'plain', atk: e('atk') * sc, pow: G && G.bonus ? G.bonus(m, 'pow') : 0, int: e('int') * sc, def: e('def'), spd: e('spd'), lead: e('lead'), luck: e('luck'), cha: e('lead'), buffs: {}, confused: 0, defending: false, escaped: false };
   }
   // 武器種類：優先看身上裝備的武器，沒有就用角色本來的武器類別
   BL.weaponTypeOf = function (m) {
@@ -36,10 +37,11 @@
   };
   function unitFromEnemy(id, i) {
     const e = B.enemies[id];
-    const gb = (e.boss || e.eSkills) ? (B.generalBoost || { hp: 1.15, atk: 1.35, int: 1.2, def: 1.1 }) : { hp: 1, atk: 1, int: 1, def: 1 };   // 將領：兵力、攻、智、防都更強
+    const GB = B.generalBoost || { boss: { hp: 1, atk: 1.12, int: 1.1, def: 1.03 }, gen: { hp: 1.1, atk: 1.25, int: 1.15, def: 1.05 } };
+    const gb = e.boss ? GB.boss : e.eSkills ? GB.gen : { hp: 1, atk: 1, int: 1, def: 1 };   // 將領：兵力、攻、智、防都更強
     const eh = Math.round(e.hp * gb.hp), ea = Math.round(e.atk * gb.atk), ei = Math.round((e.int != null ? e.int : e.atk) * gb.int), ed = Math.round(e.def * gb.def);
     return { side: 'enemy', idx: i, id: id, name: e.name, hp: eh, hpMax: eh, tp: 999, tpMax: 999, eSkills: e.eSkills || null,
-      terr: e.terrain || {}, home: e.home || 'plain', atk: ea, pow: 0, int: ei, def: ed, spd: e.spd, lead: e.lead || 0, luck: e.luck || 0, cha: e.lead || 0, exp: e.exp, gold: e.gold, sprite: e.sprite, wtype: e.weapon || '刀', title: e.title, cls: e.cls, weapon: e.weapon, desc: e.desc, boss: !!e.boss, ai: e.ai || 'plain',
+      hist: e.hist || null, terr: e.terrain || {}, home: e.home || 'plain', atk: ea, pow: 0, int: ei, def: ed, spd: e.spd, lead: e.lead || 0, luck: e.luck || 0, cha: e.lead || 0, exp: e.exp, gold: e.gold, sprite: e.sprite, wtype: e.weapon || '刀', title: e.title, cls: e.cls, weapon: e.weapon, desc: e.desc, boss: !!e.boss, ai: e.ai || 'plain',
       buffs: {}, confused: 0, defending: false };
   }
 
@@ -142,7 +144,7 @@
     const max = Math.max(1, Number(a.hpMax) || 1);
     const current = clamp(Number(a.hp) || 0, 0, max);
     // 兵力比例：滿兵全額、殘兵剩三成；再加上絕對兵力的加成（兵多的隊伍本來就打得痛，最多 +30%）
-    return (0.3 + 0.7 * (current / max)) * (1 + Math.min(0.3, Math.sqrt(Math.max(0, current)) / 260));
+    return (0.3 + 0.7 * (current / max)) * (1 + Math.min(0.3, Math.sqrt(Math.max(0, current)) / 260));   // 兵力比例（滿兵全額、殘兵三成）× 絕對兵力加成（最多 +30%）
   }
   let curB = null;
   function physDamage(b, a, t, power) {
@@ -152,7 +154,7 @@
     return Math.max(1, Math.round(Math.max(floor, (attack - defense) * power) * rnd(b, 0.9, 1.1) * lead(b, a) * crit(b, a)));
   }
   function tactDamage(b, a, t, power) {
-    const attack = BL.eff(a, 'int') * 2.2 * BL.terrMul(b, a) * troopMul(a);
+    const attack = (BL.eff(a, 'int') * 2.2 + (a.pow || 0) * 0.25) * BL.terrMul(b, a) * troopMul(a);   // 計謀：智力＋武器加成
     const defense = BL.eff(t, 'def') * 0.6 * BL.terrMul(b, t);
     const floor = BL.eff(a, 'int') * 0.5 * troopMul(a) * power;
     return Math.max(1, Math.round(Math.max(floor, (attack - defense) * power) * rnd(b, 0.9, 1.1) * lead(b, a)));
@@ -553,7 +555,7 @@
       const gain = { name: member.name, level: member.level, hp: 0, atk: 0, int: 0, spd: 0, lead: 0, luck: 0, grd: 0, tp: 0 };
       gain.hp = Math.round((g.hp || 12) * (0.8 + rng() * 0.4) * (1 + member.level * 0.1));   // 等級越高每級兵力成長越多（敵軍後期破萬）
       member.hpMax += gain.hp; member.hp = Math.min(member.hpMax, member.hp + gain.hp);
-      ['atk', 'int', 'spd', 'lead', 'luck', 'grd', 'tp'].forEach(function (k) {
+      ['tp'].forEach(function (k) {   // v0.62：能力值固定，升級只長兵力與戰術點
         const r = g[k] || 0; let n = Math.floor(r); if (rng() < r - n) n++;
         gain[k] = n;
         if (k === 'tp') member.tpMax += n; else member[k] = (member[k] || 0) + n;

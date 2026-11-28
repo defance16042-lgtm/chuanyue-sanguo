@@ -61,12 +61,13 @@ keys.forEach(k => {
   let win = 0, rounds = 0, hpLeft = 0;
   for (let t = 0; t < TRIALS; t++) {
     const rng = seeded(777 + t);
+    Game.flags = Game.flags || {}; Game.flags.route = route;
     const party = ['nyao', 'liubei', 'guanyu', 'zhangfei'].map(mk);
     party.forEach(m => BL.gainExp(m, BL.expFor(L)));
     Game.items = { herb: 6, tonic: 2, smoke: 0 };
     const g1 = grp.length > 1 ? grp[Math.floor(rng() * grp.length)] : grp[0];
     const isBoss = !/^coast/.test(k);
-    const r = fight(party, g1, { route }, rng, isBoss);
+    const r = fight(party, g1, { route }, rng, isBoss, process.env.FIRE ? JSON.parse(process.env.FIRE) : undefined);
     rounds += r.b.round; if (r.o === 'win') { win++; hpLeft += party.reduce((a, m) => a + m.hp / m.hpMax, 0) / party.length; }
   }
   console.log(k.padEnd(10), 'Lv' + L, 'win', win + '/' + TRIALS, 'avg rounds', (rounds / TRIALS).toFixed(1), 'avg hp left', win ? (hpLeft / win * 100).toFixed(0) + '%' : '-');

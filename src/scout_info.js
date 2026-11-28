@@ -11,7 +11,7 @@
     const attack = Number(t.atk || 0) * 2 + Number(t.pow || 0);
     const armor = Number(t.def || 0);
     const lines = [
-      '武力 ' + (t.atk || 0) + '　智力 ' + (t.int || 0) + '　統率 ' + (t.lead || 0),
+      '武力 ' + (t.hist ? t.hist.atk : t.atk || 0) + '　智力 ' + (t.hist ? t.hist.int : t.int || 0) + '　統率 ' + (t.hist ? t.hist.lead : t.lead || 0),
       '速度 ' + (t.spd || 0) + '　運氣 ' + (t.luck || 0),
       '裝備後攻擊 ' + attack + '　防禦 ' + armor,
       '計謀：' + (tactics.length ? tactics.join('、') : '無'),

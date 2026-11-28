@@ -71,4 +71,7 @@ STYLES = {
     "zhanghe": dict(armor=(76, 104, 116), helm=("plume", (64, 88, 100)), face="calm", wide=1),
     "xushu": dict(cap=("jin", (58, 76, 96)), face="calm"),
     "zhugeliang": dict(cap=("jin", (60, 120, 110)), face="wise"),
+    "xiahoudun": dict(armor=(50, 62, 110), helm=("dome", (40, 50, 92)), face="fierce", wide=2),
+    "yujin": dict(armor=(84, 92, 120), helm=("dome", (66, 74, 100)), face="fierce", wide=1),
+    "lidian": dict(armor=(90, 120, 104), helm=("dome", (70, 98, 84)), face="calm", wide=0),
 }

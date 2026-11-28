@@ -208,7 +208,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (let i = 0; i < 12 && (await S()).scene !== 'MapScene'; i++) await tap('z');
 
   // ---- 全體攻擊：按一次就自動打到底（不再每回合問指令），再按一下取消
-  await page.evaluate(() => { Game.party.forEach(m => { m.atk = 12; m.lead = 0; m.luck = 0; m.hp = m.hpMax = 999; }); Engine.top().startBattle(['captain', 'bandit'], false); });
+  await page.evaluate(() => { Game.fixedOf = function () { return null; }; Game.party.forEach(m => { m.atk = 12; m.lead = 0; m.luck = 0; m.hp = m.hpMax = 999; }); Engine.top().startBattle(['captain', 'bandit'], false); });
   for (let i = 0; i < 20 && (await S()).state !== 'cmd'; i++) await tap('z', 40, 120);
   await tap('ArrowRight'); await tap('z'); await tap('z');
   let cmdAgain = false, maxRound = 0;

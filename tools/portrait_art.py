@@ -299,6 +299,10 @@ def portrait(o):
     ey = 45; ek = o.get("eye", "calm")
     for sx in (-1, 1):
         ex = cx + sx * (w * .5)
+        if o.get("patch") and sx == -1:   # 獨眼（夏侯惇）：黑色眼罩與斜帶
+            P.line([(ex - 9, ey - 9), (ex + 9, ey + 8)], (28, 24, 30), 1.6)
+            P.ell(ex, ey, 5.6, 4.8, (28, 24, 30), (12, 10, 14), 1.0)
+            continue
         if ek == "wide":    P.ell(ex, ey, 4.6, 3.6, (250, 250, 252)); P.ell(ex + sx * .3, ey, 2.3, 2.6, (30, 24, 26), None)
         elif ek == "fierce": P.poly([(ex - 4.6, ey + .6), (ex - 1, ey - 2.4), (ex + 4.6, ey - 1.4 * sx * -1 if False else ey - 0.6), (ex + 4, ey + 1.6), (ex - 1, ey + 2)], (250, 250, 252), OUT, 1.0); P.ell(ex + sx * .6, ey, 1.9, 1.9, (24, 18, 20), None); P.line([(ex - 5, ey - 2.4 + (1 if sx < 0 else 0)), (ex + 5, ey - 2.4 + (0 if sx < 0 else 1))], OUT, 1.4)
         elif ek == "phoenix":   # 丹鳳眼：細長、外眼角上挑

@@ -666,7 +666,7 @@
   // ------------------------------------------------------------ 角色資料（唯讀）
   const STAT_ROWS = [['pow', '攻擊力'], ['def', '防禦力'], ['atk', '武力'], ['int', '智力'], ['spd', '速度'], ['lead', '統率'], ['luck', '運氣'], ['grd', '守備']];
   function statCell(c, m, key, label, x, y, col) {
-    const base = key === 'def' ? m.def : key === 'pow' ? 2 * G.eff(m, 'atk') : (m[key] || 0), b = key === 'pow' ? G.bonus(m, 'pow') : G.bonus(m, key);
+    const base = key === 'def' ? m.def : key === 'pow' ? 2 * G.eff(m, 'atk') : (G.base ? G.base(m, key) : (m[key] || 0)), b = key === 'pow' ? G.bonus(m, 'pow') : G.bonus(m, key);
     E.text(c, label, x, y, { color: col || '#f4f4ff' });
     E.text(c, String(base + b), x + 34, y, { color: b > 0 ? '#8affa0' : b < 0 ? '#ff7a6a' : (col || '#f4f4ff') });
   }
@@ -1297,7 +1297,7 @@
         const isBoss = a.battle === 'boss' || !!a.flag;
         const grp = D.battle.groups[a.battle][0].slice();
         // 頭目戰：曾經被打敗的將領有機會一起出戰（一到三位，取代後面的雜兵）
-        const rm2 = D.battle.rematch || {}, past = Object.keys(rm2).filter(function (f) { return G.flags[f] && rm2[f] + '_r' !== grp[0] && D.battle.enemies[rm2[f] + '_r'] && grp.indexOf(rm2[f] + '_r') < 0; });
+        const rm2 = D.battle.rematch || {}, hist = (D.battle.histEscort || {})[grp[0].replace(/_[re]$/, '')] || [], past = Object.keys(rm2).filter(function (f) { return G.flags[f] && hist.indexOf(rm2[f]) >= 0 && rm2[f] + '_r' !== grp[0] && D.battle.enemies[rm2[f] + '_r'] && grp.indexOf(rm2[f] + '_r') < 0; });   // 只有歷史上同陣營的將領才能一起出戰
         if (isBoss && past.length && Math.random() < (D.battle.bossEscort || 0)) {
           const EN6 = D.battle.enemies, slots = [];   // 只換掉普通雜兵的位置，劇情指定的將領不動
           for (let i = grp.length - 1; i > 0; i--) { const e0 = EN6[grp[i]]; if (e0 && !e0.boss && !e0.eSkills) slots.push(i); }
@@ -1529,7 +1529,7 @@
       const m = this.list(this.pane)[this.i[this.pane]];
       if (m) {
         const ch = D.characters[m.id] || {};
-        E.text(c, m.name + '　' + (ch.cls || '') + '　' + (ch.weapon || '') + '　兵力 ' + m.hpMax + '　武力 ' + m.atk + '　智力 ' + m.int, 14, 198, { size: 7, color: '#d8e0f0' });
+        E.text(c, m.name + '　' + (ch.cls || '') + '　' + (ch.weapon || '') + '　兵力 ' + m.hpMax + '　武力 ' + G.base(m, 'atk') + '　智力 ' + G.base(m, 'int'), 14, 198, { size: 7, color: '#d8e0f0' });
       }
       E.text(c, this.msg || '左右切換　確認搬動　離開', 14, 208, { size: 7, color: this.msg ? '#8affa0' : GREY });
     }

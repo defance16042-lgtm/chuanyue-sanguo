@@ -1,6 +1,6 @@
 // 裝備／能力／助戰／舊存檔轉換（不需要瀏覽器）
 globalThis.window = globalThis;
-['characters', 'maps', 'battle', 'equipment'].forEach(f => require('../data/' + f + '.js'));
+['characters', 'maps', 'battle', 'equipment', 'stats_v62_enemy', 'stats_v62'].forEach(f => require('../data/' + f + '.js'));
 const BL = require('../src/battle_logic.js'); require('../src/game.js');
 const G = Game, D = DATA; let pass = 0, fail = 0;
 const check = (n, ok, x) => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '  -> ' + JSON.stringify(x))); ok ? pass++ : fail++; };
@@ -19,16 +19,16 @@ G.equip(gy, 'helm', null);
 // 隨機成長：沒有配點，升級各項能力隨機增加，且統計上接近成長率
 const n = G.makeMember('nyao'); const before = { atk: n.atk, lead: n.lead };
 BL.gainExp(n, BL.expFor(30));
-check('random growth, no points', n.level === 30 && n.points === undefined && n.atk > before.atk && n.lead > before.lead, n);
+check('fixed stats: level up only raises troops, no points', n.level === 30 && n.points === undefined && n.atk === before.atk && n.lead === before.lead && n.hpMax > 1000, n);   // v0.62 固定能力值
 let sum = 0; for (let i = 0; i < 400; i++) { const m = G.makeMember('guanyu'); BL.gainExp(m, BL.expFor(2)); sum += m.atk - D.characters.guanyu.atk; }
-check('guanyu atk growth avg ≈ 2.4', Math.abs(sum / 400 - 2.4) < 0.3, sum / 400);
+check('guanyu atk never grows', sum === 0, sum / 400);
 // 助戰
 const z = G.makeMember('zoujing'); check('guest flag', z.guest === true);
 // 戰鬥：統率加成、暴擊與閃避進場
 G.party.push(z);
 const b = BL.newBattle(G.party, ['turban'], { rng: () => 0.5 });
 check('lead bonus from highest 統率', Math.abs(b.leadBonus - Math.max(...b.party.map(u => u.lead)) * 0.003) < 1e-9, b.leadBonus);
-check('battle unit uses effective stats', b.party[1].atk === G.eff(gy, 'atk') && b.party[1].pow === 0, b.party[1].atk);
+check('battle unit uses effective stats', Math.abs(b.party[1].atk - G.eff(gy, 'atk') * G.statScale(gy)) < 1e-6 && b.party[1].pow === 0, b.party[1].atk);
 // 舊存檔轉換
 const old = G.snapshot(); old.party = [{ id: 'nyao', name: '諸葛貓妖', sprite: 0, allocatable: true, level: 3, exp: 30, hpMax: 150, hp: 150, tpMax: 9, tp: 9, atk: 12, int: 14, def: 12, spd: 14, cha: 10, points: 5 }];
 old.equipInv = undefined;
@@ -39,7 +39,7 @@ check('equipment data consistent', Object.values(D.equipment).every(e => D.slots
 // 地形
 check('forest/mountain/sea are walkable and mapped', [19, 20, 21].every(t => !D.solidTiles.includes(t)) && D.terrainOf[19] === 'forest' && D.terrainOf[20] === 'mountain' && D.terrainOf[21] === 'sea');
 check('every map tile letter exists in legend', Object.values(D.maps).every(m => m.tiles.every(r => [...r].every(ch => ch in D.legend))));
-const mk2 = terrain => { const bb = BL.newBattle([G.makeMember('liubei')], ['bandit'], { rng: () => 0.5, terrain }); return bb; };
+const mk2 = terrain => { const bb = BL.newBattle([G.makeMember('guanyu')], ['bandit'], { rng: () => 0.5, terrain }); return bb; };
 const dmg = terrain => { const bb = mk2(terrain); const ev = BL.perform(bb, bb.party[0], { type: 'attack', target: bb.enemies[0] }); return ev.find(e => e.type === 'dmg').amount; };
 check('terrain affects damage: 劉備 plain(A) > sea(B) vs bandit; bandit weak on plain(C)', dmg('plain') > dmg('sea'), [dmg('plain'), dmg('sea')]);
 const bb2 = BL.newBattle([G.makeMember('guanyu')], ['bandit'], { rng: () => 0.5, terrain: 'forest' });
@@ -59,8 +59,8 @@ check('every party character has a portrait index within the sheet', ['nyao', 'l
   check('single hits harder than each spread hit', one[0].amount > all[0].amount, [one[0].amount, all[0].amount]);
   check('fx events precede damage, with wait', e2.findIndex(e => e.type === 'fx') < e2.findIndex(e => e.type === 'wait') && e2.findIndex(e => e.type === 'wait') < e2.findIndex(e => e.type === 'dmg'));
   const lv = e => e.find(x => x.type === 'fx').level;
-  G.fresh(); G.party[0].int = 10; const lo = BL.newBattle(G.party, ['turban'], { rng: () => 0.5 }); lo.party[0].tp = 20;
-  G.fresh(); G.party[0].int = 90; const hi = BL.newBattle(G.party, ['turban'], { rng: () => 0.5 }); hi.party[0].tp = 20;
+  G.fresh(); G.fixedOf = () => null; G.party[0].int = 10; G.party[0].hpMax = G.party[0].hp = 3000; const lo = BL.newBattle(G.party, ['turban'], { rng: () => 0.5 }); lo.party[0].tp = 20;
+  G.fresh(); G.fixedOf = () => null; G.party[0].int = 90; G.party[0].hpMax = G.party[0].hp = 3000; const hi = BL.newBattle(G.party, ['turban'], { rng: () => 0.5 }); hi.party[0].tp = 20;
   check('higher int → stronger fire level', lv(BL.perform(hi, hi.party[0], { type: 'skill', skill: 'fire', mode: 'one', target: hi.enemies[0] })) > lv(BL.perform(lo, lo.party[0], { type: 'skill', skill: 'fire', mode: 'one', target: lo.enemies[0] })));
   // 補血：全體
   G.fresh(); G.party.push(G.makeMember('liubei')); const hb = BL.newBattle(G.party, ['turban'], { rng: () => 0.5 });
