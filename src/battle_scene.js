@@ -6,7 +6,7 @@
 const FORM_TP = 2;
 const D0 = window.DATA;
 const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', '偵察'];
-  const MSG_MS = 520, DMG_MS = 480;
+  const MSG_MS = 1300, DMG_MS = 1200;   // 顯示速度放慢，方便看清楚訊息與傷害
   // 戰鬥小人（24×24，有武器與揮砍／施法動作）所在的列；沒有的人暫時用地圖小人
   const BATTLE_ROW = { nyao: 0, liubei: 1, guanyu: 2, zhangfei: 3, caocao: 4, luzhi: 5 };
   // 依實際裝備種類繪製手持像素武器；物理攻擊時隨動作揮砍或突刺。
@@ -96,7 +96,7 @@ const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', 
     H(u) { return u.dhp == null ? u.hp : u.dhp; }
     playEvent(ev) {
       const self = this;
-      if (ev.type === 'msg') { this.msgText = ev.text; this.wait = MSG_MS; }
+      if (ev.type === 'msg') { this.msgText = ev.text; this.wait = MSG_MS; this.lastAct = /使出|發動攻擊|使用/.test(ev.text) ? ev.text : this.lastAct; }
       else if (ev.type === 'formation') {
         this.b.party.forEach(function (u, i) { const f = self.b.formation; u.tx = ROW_X[f && f.rows ? (f.rows[i] == null ? 1 : f.rows[i]) : 1]; if (!f || !f.rows) u.tx = 58; });
         this.wait = 0;
@@ -117,17 +117,21 @@ const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', 
         this.floats.push({ x: p.x, y: p.y, text: String(ev.amount), color: ev.critical ? GOLD : ev.target.side === 'enemy' ? '#fff' : RED, t: 0 });
         if (ev.critical) { if (window.Audio2) window.Audio2.sfx('critical'); this.floats.push({ x: p.x, y: p.y - 12, text: '爆擊！', color: GOLD, t: 0 }); }
         this.wait = DMG_MS;
-        if (ev.dead) this.msgText = ev.target.name + (ev.target.side === 'enemy' ? '被擊潰了！' : '倒下了！');
+        this.msgText = (this.lastAct ? this.lastAct + '，' : '') + ev.target.name + ' 兵力 -' + ev.amount + (ev.critical ? '　爆擊！' : '');   // 下方訊息框也寫出傷害數字
+        if (ev.dead) this.msgText += ' ' + (ev.target.side === 'enemy' ? '被擊潰了！' : '倒下了！');
       } else if (ev.type === 'heal' || ev.type === 'tp') {
         if (ev.type === 'heal') ev.target.dhp = ev.hpAfter != null ? ev.hpAfter : ev.target.hp;
         const p = this.unitPos(ev.target);
         this.floats.push({ x: p.x, y: p.y, text: (ev.type === 'tp' ? '計略點+' : '') + ev.amount, color: GREEN, t: 0 });
+        this.msgText = (this.lastAct ? this.lastAct + '，' : '') + ev.target.name + (ev.type === 'tp' ? ' 計略點 +' : ' 兵力 +') + ev.amount;
         this.wait = DMG_MS;
       } else this.wait = 0;
     }
 
     // ---- 回合流程 ----
     startRound() {
+      this.lastAct = '';
+      this.lastAct = null;
       const healed = BL.beginRound(this.b);
       healed.forEach(function (x) {
         const p = this.unitPos(x.u); x.u.dhp = x.u.hp;
@@ -416,7 +420,12 @@ const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', 
       const n = this.targets.length;
       if (E.hit.up) this.scoutIdx = (this.scoutIdx + n - 1) % n;
       if (E.hit.down) this.scoutIdx = (this.scoutIdx + 1) % n;
-      if (E.hit.cancel) { this.targetSel = this.scoutIdx; this.scoutPage = 0; this.state = 'cmd'; }
+      if (E.hit.left || E.hit.right) {   // 左右：在敵軍與我軍之間切換偵察
+        const cur = this.targets[this.scoutIdx], toParty = !cur || cur.side !== 'party';
+        const list = BL.alive(toParty ? this.b.party : this.b.enemies);
+        if (list.length) { this.targets = list; this.scoutIdx = 0; }
+      }
+      if (E.hit.cancel) { this.targetSel = Math.min(this.scoutIdx, BL.alive(this.b.enemies).length - 1); if (this.targets[0] && this.targets[0].side === 'party') this.targets = BL.alive(this.b.enemies); this.scoutPage = 0; this.state = 'cmd'; }
     }
     commit(action) {
       this.plans[this.cur] = action;

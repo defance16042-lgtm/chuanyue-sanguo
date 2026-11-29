@@ -48,4 +48,8 @@ RC = [
     ("xiahoudun", dict(pal=P(2, BLK, (50, 62, 110), (210, 200, 130)), beard="short", wild=False, hat=(40, 50, 92), plume=(190, 60, 50)), "spear"),
     ("yujin",     dict(pal=P(1, BLK, (84, 92, 120), (200, 200, 214)), beard="short", wild=False, hat=(66, 74, 100)), "sabre"),
     ("lidian",    dict(pal=P(0, BLK, (90, 120, 104), (220, 210, 150)), beard=None, wild=False, hat=(70, 98, 84)), "spear"),
+    # ---- 弓將（地圖第 75 列起、戰鬥第 69 列起）
+    ("xiahouyuan", dict(pal=P(1, BLK, (60, 70, 120), (220, 200, 120)), beard="short", wild=False, hat=(50, 58, 104), plume=(200, 70, 60)), "bow"),
+    ("ganning",    dict(pal=P(2, BLK, (170, 60, 60), (230, 200, 90)), beard=None, wild=True, hat=(150, 50, 50), plume=(230, 200, 90)), "bow"),
+    ("huangzhong", dict(pal=P(2, GRY, (130, 96, 56), (210, 190, 120)), beard="long", wild=False, hat=(110, 80, 44)), "bow"),
 ]

@@ -27,6 +27,9 @@
     yanliang: ['', 'b', 63, '河北名將，並稱雙壁之一，一刀劈下去像劈柴。'],
     wenchou: ['', 'b', 64, '河北雙壁之一，槍法剛猛，最看重朋友。'],
     gaoshun: ['', 'b', 55, '陷陣營統領，不飲酒、不收禮，一板一眼的老派將軍。'],
+    xiahouyuan: ['妙才', 's', 75, '曹操的族弟，行軍神速，弓馬俱精，「三日五百，六日一千」說的就是他。被你們打敗後，倒是服氣得很。'],
+    ganning: ['興霸', 's', 76, '昔日的錦帆賊，弓上繫著銅鈴，鈴響人亡。講義氣，認準了人就不回頭。'],
+    huangzhong: ['漢升', 'b', 77, '荊南的老將，百步穿楊。年紀雖大，一張弓拉得比誰都滿。'],
     caoren: ['子孝', 'b', 66, '曹操的族弟，用兵穩、守得牢，人稱「天人」。打輸了還記得先把部下接回去。'],
     shenpei: ['正南', 't', 67, '袁紹帳下的剛直謀臣，鎮守鄴城，一生忠於袁氏，脾氣比他的城牆還硬。']
   };
@@ -59,6 +62,9 @@
     songxian: { s: [132, 5, 17, 8, 10, 13, 8, 12], g: G(21, 2.0, 0.4, 0.25, 0.8, 0.4, 1.0, 0.4), t: ['長戟鉤擊', '武力 +3、防禦 +1', { atk: 3, grd: 1 }] },
     gaoshun: { s: [145, 6, 17, 14, 11, 24, 9, 15], g: G(22, 1.9, 0.8, 0.3, 1.5, 0.4, 1.3, 0.5), t: ['陷陣之志', '統率 +4、防禦 +3', { lead: 4, grd: 3 }] },
     caoren: { s: [152, 6, 19, 12, 14, 22, 10, 14], g: G(22, 2.1, 0.6, 0.4, 1.3, 0.4, 1.2, 0.4), t: ['天人將軍', '武力 +3、防禦 +2', { atk: 3, grd: 2 }] },
+    xiahouyuan: { s: [140, 6, 21, 10, 22, 24, 11, 14], g: G(19, 1.8, 0.4, 0.6, 1.2, 0.4, 0.8, 0.4), t: ['神速', '速度 +3、武力 +1', { spd: 3, atk: 1 }] },
+    ganning: { s: [136, 6, 22, 11, 20, 20, 12, 13], g: G(19, 1.9, 0.5, 0.55, 1.0, 0.5, 0.7, 0.4), t: ['錦帆鈴響', '速度 +2、運氣 +2', { spd: 2, luck: 2 }] },
+    huangzhong: { s: [150, 6, 23, 11, 14, 24, 12, 18], g: G(22, 2.0, 0.5, 0.3, 1.2, 0.5, 1.0, 0.4), t: ['老當益壯', '武力 +3、防禦 +2', { atk: 3, grd: 2 }] },
     shenpei: { s: [102, 12, 8, 21, 8, 20, 9, 12], g: G(15, 0.6, 2.1, 0.25, 1.5, 0.4, 0.8, 0.9), t: ['忠直謀臣', '智力 +3、防禦 +2', { int: 3, grd: 2 }] },
     chezhou: { s: [115, 7, 12, 14, 10, 18, 8, 10], g: G(18, 1.2, 1.2, 0.3, 1.3, 0.4, 0.8, 0.6), t: ['刺史之任', '統率 +3、智力 +1', { lead: 3, int: 1 }] },
     yanliang: { s: [155, 5, 21, 6, 10, 14, 8, 13], g: G(22, 2.5, 0.3, 0.25, 0.8, 0.3, 1.1, 0.3), t: ['河北雙壁', '武力 +4、防禦 +1', { atk: 4, grd: 1 }] },
@@ -69,7 +75,7 @@
   Object.keys(INFO).forEach(function (id) {
     const e = B.enemies[id], r = B.enemies[id + '_r'], f = INFO[id], tp = TP[f[1]];
     if (!e || !r) return;
-    const wp = e.weapon === '弓' ? '槍' : (e.weapon || '刀'), star = id === 'lubu' ? 1.4 : (id === 'zhangjiao' || id === 'huaxiong' || id === 'xurong' ? 1.15 : 1);
+    const wp = (e.weapon === '弓' && !/^(xiahouyuan|ganning|huangzhong)$/.test(id)) ? '槍' : (e.weapon || '刀'), star = id === 'lubu' ? 1.4 : (id === 'zhangjiao' || id === 'huaxiong' || id === 'xurong' ? 1.15 : 1);
     D.characters[id] = { id: id, name: e.name, sprite: f[2], zi: f[0], title: e.title || '', cls: e.cls || '武官', weapon: wp, terrain: TERR[f[1]],
       hp: Math.round(110 * tp.hp * star), tp: f[1] === 't' ? 10 : 6, atk: Math.round(13 * tp.atk * star), int: Math.round(11 * tp.int * star), spd: Math.round(10 * tp.spd), lead: 12 + (f[1] === 't' ? 4 : 0), luck: 9, grd: 9,
       growth: tp.grow, trait: TRAIT[f[1]], bio: f[3], home: f[1] === 't' ? 'forest' : 'plain', recruit: true };

@@ -13,7 +13,7 @@
     const m = D.maps[id]; if (m.objects) m.objects = m.objects.filter(function (o) { return o.type !== 'save'; });
   });
   // 3. 驛館掌櫃：住宿之外加上「存檔」「招收人物」
-  const extra = function () { return [{ label: '存檔（免費休息）', act: { save: true } }, { label: '招收人物（寄放與領人）', act: { hall: true } }]; };
+  const extra = function () { return [{ label: '存檔（免費休息）', act: { save: true } }, { label: '招收人物', act: { hall: true } }]; };
   const isInn = function (k) { return k === 'keeper' || /^inn_/.test(k); };
   const patch = function (k) {
     (S[k] || []).forEach(function (l) {

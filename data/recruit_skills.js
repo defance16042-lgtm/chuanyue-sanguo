@@ -30,7 +30,10 @@
     songxian:     ['b', ['長戟鉤擊', '戟陣迴旋', '長戟橫掃', '鉤鎌連擊'], ['戟陣令', '并州鼓角']],
     gaoshun:      ['b', ['陷陣衝鋒', '密陣如牆', '七百死士', '所攻必破'], ['陷陣令', '不飲酒的軍規']],
     caoren:       ['b', ['天人將軍槍', '鐵壁迎擊', '樊城死守', '突圍救主'], ['曹仁軍令', '八門金鎖']],
-    shenpei:      ['t', ['鄴城伏弩', '堅壁護城', '審配固守', '萬弩齊發'], ['鄴城籌糧', '死守不降']]
+    shenpei:      ['t', ['鄴城伏弩', '堅壁護城', '審配固守', '萬弩齊發'], ['鄴城籌糧', '死守不降']],
+    xiahouyuan:   ['s', ['神速一箭', '疾行軍', '虎步連射', '三日五百'], ['閃擊令', '虎步關右']],
+    ganning:      ['s', ['錦帆射殺', '鈴響破膽', '百騎劫營', '水陸奇襲'], ['錦帆令', '夜襲號角']],
+    huangzhong:   ['b', ['百步穿楊', '老當益壯', '連珠箭', '定軍山斬'], ['老將之志', '神箭號令']]
   };
   // ---- 每位將領的專屬效果設計（個人計謀 4 招：Lv1／5／10／18；軍師計 2 招）。每人效果組合不同，不再套同一個型態模板。
   const ph = function (tp, power, fx, o) { return Object.assign({ tp: tp, kind: 'phys', target: 'one', power: power, fx: fx }, o || {}); };
@@ -72,7 +75,10 @@
     shenpei: [tc(4, 6, 2.0, 1.3, 'fire'), ba(4, 'def', 1.45, 3, 'up_b'), db(6, 'spd', 0.65, 3, 'trap'), tc(9, 13, 3.9, 2.1, 'bolt', { rider: rd('def', 0.75, 3) }), ht(6, 0.06, 4, 'leaf'), st(6, 1, 'dizzy')],
     chezhou: [ph(3, 1.7, 'thrust'), ba(4, 'def', 1.3, 3, 'up_b'), ph(6, 0.75, 'multithrust', { hits: 3 }), ph(9, 3.2, 'cross', { rider: rd('def', 0.65, 3) }), hl(6, 1.8), ba(6, 'atk', 1.3, 4, 'up_r')],
     yanliang: [ph(3, 2.0, 'slash'), bs(3, 'spd', 1.4, 3, 'wind', { extra: { stat: 'atk', mult: 1.3 } }), pa(6, 1.2, 'axe', { rider: rd('def', 0.8, 3) }), ph(9, 3.5, 'bloodslash', { leech: 0.2 }), ba(6, 'spd', 1.3, 4, 'wind'), db(6, 'atk', 0.65, 3, 'roar')],
-    wenchou: [ph(3, 1.0, 'thrust', { hits: 2 }), bs(3, 'atk', 1.6, 3, 'rage'), pa(6, 1.1, 'multithrust', { rider: rd('spd', 0.8, 3) }), ph(9, 3.4, 'execute', { lowBonus: 1.2 }), ba(6, 'atk', 1.35, 4, 'up_r', { extra: { stat: 'spd', mult: 1.1 } }), db(6, 'def', 0.7, 3, 'crack')]
+    wenchou: [ph(3, 1.0, 'thrust', { hits: 2 }), bs(3, 'atk', 1.6, 3, 'rage'), pa(6, 1.1, 'multithrust', { rider: rd('spd', 0.8, 3) }), ph(9, 3.4, 'execute', { lowBonus: 1.2 }), ba(6, 'atk', 1.35, 4, 'up_r', { extra: { stat: 'spd', mult: 1.1 } }), db(6, 'def', 0.7, 3, 'crack')],
+    xiahouyuan: [ph(3, 1.8, 'arrow'), bs(3, 'spd', 1.7, 3, 'wind', { extra: { stat: 'atk', mult: 1.2 } }), pa(6, 0.75, 'arrowrain'), ph(9, 3.4, 'arrow', { lowBonus: 1.0 }), ba(6, 'spd', 1.5, 4, 'wind'), ba(5, 'atk', 1.3, 4, 'up_r')],
+    ganning: [ph(3, 1.8, 'arrow', { rider: rd('atk', 0.85, 3) }), db(4, 'atk', 0.7, 3, 'roar'), pa(6, 0.7, 'arrowrain', { rider: rd('spd', 0.8, 3) }), ph(9, 3.5, 'bloodslash', { leech: 0.25 }), ba(6, 'spd', 1.4, 4, 'wind', { extra: { stat: 'atk', mult: 1.15 } }), db(6, 'def', 0.7, 3, 'crack')],
+    huangzhong: [ph(3, 2.0, 'arrow'), bs(3, 'atk', 1.6, 3, 'rage', { extra: { stat: 'def', mult: 1.15 } }), pa(6, 0.8, 'arrowrain', { rider: rd('def', 0.85, 3) }), ph(9, 3.8, 'execute', { lowBonus: 1.4 }), ba(6, 'atk', 1.4, 4, 'up_r'), ba(5, 'def', 1.3, 4, 'up_b')]
   };
   // 每位 Lv26／36／48 再學的三招：同樣各有名字與效果，不再用共用範本
   const X = function (stat, mult) { return { stat: stat, mult: mult }; };
@@ -101,7 +107,10 @@
     shenpei: [['鄴城籌策', ht(10, 0.09, 5, 'leaf')], ['強弩連環', tc(11, 15, 4.1, 2.4, 'thunder', { rider: rd('spd', 0.7, 3) })], ['死守鄴城', ba(12, 'def', 1.7, 4, 'aura', { extra: X('int', 1.2) })]],
     chezhou: [['刺史鎮州', ba(10, 'def', 1.6, 4, 'up_b')], ['州兵連刺', ph(10, 0.7, 'multithrust', { hits: 4 })], ['守土絕斬', ph(13, 3.8, 'cross', { rider: rd('atk', 0.7, 3) })]],
     yanliang: [['河北先鋒', ba(10, 'atk', 1.5, 4, 'up_r', { extra: X('spd', 1.2) })], ['大刀開山', pa(12, 1.8, 'axe', { rider: rd('def', 0.7, 3) })], ['萬軍取首', ph(14, 4.4, 'execute', { lowBonus: 1.6 })]],
-    wenchou: [['藍纓穿雲', ph(10, 0.8, 'thrust', { hits: 4 })], ['雙壁怒火', bs(10, 'atk', 1.9, 3, 'rage', { extra: X('spd', 1.25) })], ['替友雪恨', ph(14, 4.4, 'bloodslash', { leech: 0.35 })]]
+    wenchou: [['藍纓穿雲', ph(10, 0.8, 'thrust', { hits: 4 })], ['雙壁怒火', bs(10, 'atk', 1.9, 3, 'rage', { extra: X('spd', 1.25) })], ['替友雪恨', ph(14, 4.4, 'bloodslash', { leech: 0.35 })]],
+    xiahouyuan: [['千里奔襲', ba(10, 'spd', 1.8, 4, 'wind', { extra: X('atk', 1.2) })], ['神箭連環', ph(10, 0.75, 'arrow', { hits: 4 })], ['定軍絕射', ph(14, 4.6, 'arrow', { lowBonus: 1.6 })]],
+    ganning: [['錦帆夜襲', ba(10, 'atk', 1.5, 4, 'up_r', { extra: X('spd', 1.25) })], ['百騎連射', pa(11, 1.1, 'arrowrain', { rider: rd('spd', 0.7, 3) })], ['鈴聲索命', ph(13, 4.4, 'bloodslash', { leech: 0.35 })]],
+    huangzhong: [['老將不服', bs(10, 'atk', 2.0, 3, 'rage', { extra: X('def', 1.3) })], ['箭雨穿楊', pa(12, 1.6, 'arrowrain', { rider: rd('def', 0.75, 3) })], ['定軍山一箭', ph(15, 5.0, 'arrow', { lowBonus: 2.0 })]]
   };
   let n = 0;
   Object.keys(T).forEach(function (id) {

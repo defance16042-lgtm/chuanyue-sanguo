@@ -26,9 +26,9 @@
   Object.keys(G2).forEach(function (k) { E[k] = G2[k]; });
 
   // ---- 貨品（依城鎮進度分級）----
-  const W1 = ['wood_sword', 'iron_sword', 'iron_blade', 'iron_lance', 'spear', 'feather_fan', 'bamboo_book'];
-  const W2 = ['iron_sword', 'iron_blade', 'iron_lance', 'spear', 'feather_fan', 'steel_sword', 'steel_blade', 'steel_lance', 'iron_spear', 'crane_fan'];
-  const W3 = ['steel_sword', 'steel_blade', 'steel_lance', 'iron_spear', 'crane_fan', 'fine_sword', 'fine_blade', 'fine_lance', 'fine_spear', 'sage_fan'];
+  const W1 = ['hunt_bow', 'wood_sword', 'iron_sword', 'iron_blade', 'iron_lance', 'spear', 'feather_fan', 'bamboo_book'];
+  const W2 = ['hunt_bow', 'long_bow', 'iron_sword', 'iron_blade', 'iron_lance', 'spear', 'feather_fan', 'steel_sword', 'steel_blade', 'steel_lance', 'iron_spear', 'crane_fan'];
+  const W3 = ['long_bow', 'fine_bow', 'steel_sword', 'steel_blade', 'steel_lance', 'iron_spear', 'crane_fan', 'fine_sword', 'fine_blade', 'fine_lance', 'fine_spear', 'sage_fan'];
   const A1 = ['cloth', 'leather', 'headband', 'iron_helm', 'straw_shoes', 'leather_boot', 'jade', 'amulet'];
   const A2 = ['leather', 'scale', 'chain_mail', 'iron_helm', 'steel_helm', 'leather_boot', 'iron_boots', 'jade', 'war_drum', 'amulet', 'lucky_jade'];
   const A3 = ['chain_mail', 'iron_armor', 'steel_helm', 'war_helm', 'iron_boots', 'march_boots', 'lucky_jade', 'war_banner', 'guard_charm'];

@@ -11,6 +11,9 @@ VILLAGES = {'tanxi': (24, 22), 'baihe': (46, 22), 'zhulin': (30, 42)}   # 檀溪
 VILLAGE_NAME = {'tanxi': '檀溪村', 'baihe': '白河村', 'zhulin': '竹林村'}
 CAVES5 = {'cave12': (6, 42), 'cave13': (58, 28)}   # 臥龍後山洞、檀溪暗河洞
 GATE = (2, 24)
+PASS_NEAR = {'shankou6': (44, 28), 'guan6': (18, 26)}
+PASS_NAME = {'shankou6': '江夏山口', 'guan6': '荊南關'}
+PASS_SITES = {}
 GARRISON = {}
 SOLID = set('T~')
 RIVER_Y = 9
@@ -91,6 +94,26 @@ def make_world():
         b = nearest_road(cx, cy)
         if b and b[0] > 3: lroad((cx, cy + 1), (b[1], b[2]))
     for dy in (-1, 1): g[gy + dy][gx] = 'Q'; g[gy + dy][gx + 1] = 'Q'
+    # 山口與關口：各選一段筆直的橫路，築一道南北向的懸崖；山口兩側開 P，關口兩側開 G（要塞入口）。不動亂數。
+    PASS_SITES.clear()
+    for pk, near in PASS_NEAR.items():
+        best = None
+        for y in range(7, H - 7):
+            x = 3
+            while x < W - 4:
+                if g[y][x] == ',':
+                    x0 = x
+                    while x < W - 4 and g[y][x] == ',' and g[y - 1][x] != ',' and g[y + 1][x] != ',': x += 1
+                    if x - x0 >= 5:
+                        cx = (x0 + x) // 2; d = abs(cx - near[0]) + abs(y - near[1])
+                        if all(g[y + dy][cx + dx] not in 'qkpejulrCKVGPQ~' for dy in range(-5, 6) for dx in (-1, 0, 1)) and all(abs(cx - sx) + abs(y - sy) > 12 for sx, sy in PASS_SITES.values()) and (best is None or d < best[0]): best = (d, cx, y)
+                x += 1
+        assert best, 'no straight road for ' + pk
+        _, px, py = best
+        for dy in range(-5, 6):
+            if g[py + dy][px] not in 'qkpejulrCKV~T': g[py + dy][px] = 'Q'
+        g[py][px - 1] = g[py][px + 1] = 'G' if pk.startswith('guan') else 'P'
+        PASS_SITES[pk] = (px, py)
     for y in range(1, H - 1):
         for x in range(1, W - 1):
             if g[y][x] in '.Y' and any(g[y + b][x + a] == '~' for a in (-1, 0, 1) for b in (-1, 0, 1) if 0 <= x + a < W and 0 <= y + b < H): g[y][x] = 'a'
@@ -177,10 +200,16 @@ for t, (x, y) in VILLAGES.items():
     warps.append(dict(x=x, y=y, to=t, tx=11, ty=18, dir='up', need='seen_' + t, deny='world_unknown', bx=x, by=y + 1))
 for c, (x, y) in CAVES5.items():
     sp = CAVE_FLOORS[c][0]['spawn']; warps.append(dict(x=x, y=y, to=c, tx=sp[0], ty=sp[1], dir='up'))
+for pk, (px, py) in PASS_SITES.items():
+    if pk.startswith('guan'):
+        warps.append(dict(x=px - 1, y=py, to=pk, tx=11, ty=24, dir='up', bx=px - 2, by=py)); warps.append(dict(x=px + 1, y=py, to=pk, tx=11, ty=1, dir='down', bx=px + 2, by=py))
+    else:
+        warps.append(dict(x=px - 1, y=py, to=pk, tx=12, ty=25, dir='up', bx=px - 2, by=py)); warps.append(dict(x=px + 1, y=py, to=pk + '_3', tx=12, ty=2, dir='down', bx=px + 2, by=py))
 warps.append(dict(x=GATE[0], y=GATE[1], to='world5', tx=77, ty=51, dir='left', bx=GATE[0] + 1, by=GATE[1]))
 labels = [dict(x=x, y=y, name=k) for k, (x, y) in list(TOWNS.items()) + list(VILLAGES.items())]
 wm = dict(name='荊州大地圖（第六章）', battleBg='grass', world=True, encounter=dict(group='field19', rate=0.05, minSteps=6), zoneTiers=tiers, zoneGrid=zg,
-          tiles=rows, start=dict(x=GATE[0] + 1, y=GATE[1], dir='right'), labels=labels, warps=warps, npcs=[], objects=[])
+          tiles=rows, start=dict(x=GATE[0] + 1, y=GATE[1], dir='right'), labels=labels, warps=warps, npcs=[], objects=[],
+          shankou=[dict(id=k, x=px, y=py, name=PASS_NAME[k]) for k, (px, py) in PASS_SITES.items() if k.startswith('shankou')], guan=[dict(id=k, x=px, y=py, name=PASS_NAME[k]) for k, (px, py) in PASS_SITES.items() if k.startswith('guan')])
 out.append('  D.maps.world6 = ' + json.dumps(wm, ensure_ascii=False) + ';')
 TOWN_NAME.update(VILLAGE_NAME)
 for t, (x, y) in list(TOWNS.items()) + list(VILLAGES.items()):

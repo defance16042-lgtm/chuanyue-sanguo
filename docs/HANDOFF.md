@@ -313,3 +313,14 @@ CI 使用 Node.js 22。Playwright 需安裝 Chromium 才能執行瀏覽器測試
 - 新兵書《司馬法》（q24 獎勵）：技能 sima_ling，kind 'rally'「號令」：指定同伴在這一步之後立刻再行動一次（battle_logic 設 extraTurn，battle_scene 把該單位插回 order）。
 - 尚未做：第六章兩處關口/山口、第五章遺留兩處關口/山口（下一批：用 D.passKit.climb 與 fortress，參考 data/ch3b.js、tools/build_ch3.py 的 SHANKOU4）。
 - tests/ch6c_test.js 新增。
+
+## v0.64.0（第五、六章山口＋關口、持弓三名將、連射兩箭、偵察我軍、戰鬥訊息傷害）
+- 山口／關口：tools/build_ch5.py、build_ch6.py 在筆直橫路築懸崖（PASS_NEAR 指定位置；ch5 魯陽山口 shankou5(52,21)、汝南北關 guan5(24,23)；ch6 江夏山口 shankou6(53,29)、荊南關 guan6(27,23)），world5/6 加 `shankou`、`guan` 欄位與兩端傳送點。內容在 data/ch56d.js（D.passKit.climb／fortress；passes.js 新增匯出 fortress）。世界地圖不經山口也走得到全部城鎮（可選內容）。
+- 守將（皆史實同地同時人物為隨行）：夏侯淵(+曹洪)、蔡陽(+史渙、韓浩)、甘寧(+黃祖、蘇飛)、黃忠(+劉磐、文聘)；山口三層另有無名將領（一號位持弓）。難度模擬約 Lv68/72/76/76。
+- 持弓名將：夏侯淵、甘寧、黃忠（recruit.js INFO/PROF、recruit_skills.js、tools/recruit_chars.py 地圖列 75–77、戰鬥列 69–71、party_chars.json、頭像 193–195）。打敗後殘部可招收，招收後 weapon 保留「弓」（recruit.js 的 BOWGEN 例外）。能力值在 data/bow_stats.js（載入於 stats 之後；不動 gen_stats62 避免重新分箱改到舊敵人數值）。
+- 弓類裝備：hunt_bow/long_bow/fine_bow（商店 shops.js W1–W3）、xiahou_bow/ganning_bow/huangzhong_bow（掉落）。
+- 持弓（wtype 弓）平常攻擊一定連射兩箭，每箭威力 ×BL.bowShot(0.58)（合計約 1.16 倍），敵我通用；技能不變。
+- 偵察：戰鬥中偵察左右鍵可切換敵／我軍，我軍顯示兵力、計略點、六項能力（含裝備）、武器種類、裝備、計謀（scout_info.js partyScout）。
+- 戰鬥訊息框寫出行動與傷害／回復（「X使出Y，Z 兵力 -N　爆擊！」）；顯示速度放慢（MSG_MS 1300、DMG_MS 1200）。
+- UI 修正：招收館「後備」標籤移到名字下方不再壓到等級；旅店選單「招收人物」縮短；對話選項框依最長選項自動加寬（不再超出畫面）。
+- tests/pass56_test.js 新增。

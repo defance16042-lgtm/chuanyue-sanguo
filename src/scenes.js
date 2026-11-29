@@ -254,9 +254,10 @@
       const full = this.shown >= Array.from(l.text).length;
       if (full && !l.choices && Math.floor(E.time / 350) % 2 === 0) E.text(c, '▼', 232, 204, { size: 8, color: GOLD });
       if (this.choosing) {
-        const h = l.choices.length * 14 + 12;
-        E.panel(c, 150, 148 - h, 98, h);
-        E.menuList(c, l.choices.map(function (x) { return x.label; }), this.choiceSel, 158, 154 - h, 14);
+        const h = l.choices.length * 14 + 12, longest = Math.max.apply(null, l.choices.map(function (x) { return Array.from(x.label).length; }));
+        const w = Math.min(236, Math.max(98, longest * 10 + 28)), px = 248 - w;   // 選項再長也不會超出框
+        E.panel(c, px, 148 - h, w, h);
+        E.menuList(c, l.choices.map(function (x) { return x.label; }), this.choiceSel, px + 8, 154 - h, 14);
       }
     }
   }
@@ -1522,7 +1523,7 @@
           drawSprite(c, m.sprite, 'down', 0, x + 1, y - 1);
           E.text(c, m.name, x + 20, y + 1, { size: 8, color: sel ? GOLD : '#f4f4ff' });
           E.text(c, '等級 ' + m.level, x + 78, y + 1, { size: 8, color: GREY });
-          if (p === 0 && top + j >= 5) E.text(c, '後備', x + 100, y + 2, { size: 7, color: GREY });
+          if (p === 0 && top + j >= 5) E.text(c, '後備', x + 20, y + 10, { size: 6, color: GREY });
         });
         if (!L.length) E.text(c, p === 0 ? '' : '（空）', x + 40, 60, { size: 8, color: GREY });
       });

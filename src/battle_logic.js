@@ -31,6 +31,7 @@
       terr: (root.DATA.characters[m.id] || {}).terrain || {}, home: (root.DATA.characters[m.id] || {}).home || 'plain', atk: e('atk') * sc, pow: G && G.bonus ? G.bonus(m, 'pow') : 0, int: e('int') * sc, def: e('def'), spd: e('spd') / (G && G.SC ? G.SC.spd : 1), lead: e('lead') / (G && G.SC ? G.SC.lead : 1), luck: e('luck') / (G && G.SC ? G.SC.luck : 1), cha: e('lead'), buffs: {}, confused: 0, defending: false, escaped: false };
   }
   // 武器種類：優先看身上裝備的武器，沒有就用角色本來的武器類別
+  BL.bowShot = 0.58;   // 連射兩箭，每箭 58% 威力（合計約 1.16 倍）
   BL.weaponTypeOf = function (m) {
     const eq = m.equip && m.equip.weapon, w = eq && root.DATA.equipment && root.DATA.equipment[eq];
     return (w && w.wtype) || (root.DATA.characters[m.id] || {}).weapon || '劍';
@@ -289,11 +290,13 @@
     const fxEv = [], resEv = [];
     if (skill && skill.fxLevel) level = skill.fxLevel;
     targets.forEach(function (t) {
+      const bow = !skill && a.wtype === '弓';   // 持弓平常攻擊一定連射兩箭（每箭威力 ×BL.bowShot）
       fxEv.push({ type: 'fx', fx: fxName, target: t, level: level });
+      if (bow && kind === 'phys') fxEv.push({ type: 'fx', fx: fxName, target: t, level: level });
       if (kind === 'phys') {
-        const hits = (skill && skill.hits) || 1;
+        const hits = bow ? 2 : ((skill && skill.hits) || 1);
         for (let i = 0; i < hits && t.hp > 0; i++) {
-          const hp0 = t.hp, pw = power0 * (1 + ((skill && skill.lowBonus) || 0) * (1 - t.hp / t.hpMax));   // 斬將：對方兵力越少越痛
+          const hp0 = t.hp, pw = power0 * (bow ? BL.bowShot : 1) * (1 + ((skill && skill.lowBonus) || 0) * (1 - t.hp / t.hpMax));   // 斬將：對方兵力越少越痛
           const critical = !skill && b.rng() < clamp(0.08 + (a.luck || 0) * 0.002, 0.08, 0.3);
           const damage = physDamage(b, a, t, pw);
           hurt(t, critical ? Math.round(damage * 1.5) : damage, resEv, critical);
