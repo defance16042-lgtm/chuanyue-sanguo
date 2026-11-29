@@ -18,6 +18,12 @@
   };
   // 諸葛貓妖：選智將路線智力 225（武力 200），選武將路線武力 225（智力 200）；尚未選擇時兩項各 150
   D.nyaoStats = { force: [225, 200], wit: [200, 225], none: [150, 150], lead: 150, spd: 190, luck: 230, grd: 150 };
+  // 招收的敵將與其他有名字的武將：沿用同名敵將的歷史六項能力（固定，不再成長）
+  Object.keys(D.characters).forEach(function (id) {
+    if (D.fixedStats[id] || id === 'nyao') return;
+    const six = D.histSix && D.histSix[D.characters[id].name];
+    if (six) D.fixedStats[id] = six.slice();
+  });
   // 敵將：歷史能力值（偵察畫面顯示）與戰場值（依章節強度換算，保持關卡難度）
   const ES = D.enemyStats || {};
   Object.keys(ES).forEach(function (k) {

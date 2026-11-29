@@ -25,8 +25,16 @@ for (let i = 0; i < rows.length; i += BIN) {
   bin.forEach(r => { const oa = r.e.atk, oi = r.e.int != null ? r.e.int : r.e.atk, cl = (v, o, lo, hi) => Math.max(o * lo, Math.min(o * hi, v));
     out[r.k] = six(r.e.name, r.h).concat([Math.round(cl(r.h[0] * so / sh, oa, 0.88, UP[r.e.name] || 1.05)), Math.max(1, Math.round(cl(r.h[1] * io / ih, oi, 0.7, 1.4)))]); /* 戰場值不偏離原本難度太多 */ });
 }
+// 無名將領（○○將）：依原本強度推算一組六項能力，戰場值不變
+Object.keys(B.enemies).forEach(k => {
+  const e = B.enemies[k]; if (out[k] || H[e.name] || !(e.boss || e.eSkills || /^gen_/.test(k))) return;
+  const oi = e.int != null ? e.int : Math.round(e.atk * 0.4), atk = Math.round(Math.min(185, 55 + e.atk * 0.8)), int = Math.round(Math.min(150, 40 + oi * 0.9));
+  const q = six(e.name, [atk, int, Math.round((60 + atk * 0.3) / 2.3)]);
+  out[k] = q.concat([e.atk, oi]);
+});
 ['lubu', 'lubu_r'].forEach(k => { if (out[k]) out[k][6] = Math.max(out[k][6], out.xurong[6] + 8, out.huaxiong[6] + 6); });   // 呂布武力最高
+const SIX = {}; Object.keys(H).forEach(n => { SIX[n] = six(n, H[n]); });
 const lines = Object.keys(out).map(k => `  ${k}: [${out[k].join(',')}]`);
-fs.writeFileSync(root + 'data/stats_v62_enemy.js', '// 由 tools/gen_stats62.js 產生：敵將 [武力, 智力, 統率, 速度, 運氣, 守備（皆 255 制歷史值）, 戰場武力, 戰場智力]\nwindow.DATA = window.DATA || {};\nwindow.DATA.enemyStats = {\n' + lines.join(',\n') + '\n};\n');
+fs.writeFileSync(root + 'data/stats_v62_enemy.js', '// 由 tools/gen_stats62.js 產生：敵將 [武力, 智力, 統率, 速度, 運氣, 守備（皆 255 制歷史值）, 戰場武力, 戰場智力]\nwindow.DATA = window.DATA || {};\nwindow.DATA.enemyStats = {\n' + lines.join(',\n') + '\n};\nwindow.DATA.histSix = ' + JSON.stringify(SIX) + ';   // 名字 → [武,智,統,速,運,守]（招收的敵將也用這份）\n');
 console.log(rows.length, 'rows');
 ['lubu','xurong','huaxiong','yanliang','caoren','xiahoudun','guanyu'].forEach(k => out[k] && console.log(k, out[k], B.enemies[k].atk));

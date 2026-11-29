@@ -22,6 +22,9 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     o.six = Object.keys(D.fixedStats).every(k => D.fixedStats[k].length === 6 && D.fixedStats[k].every(v => v > 0 && v <= 255)) && Object.keys(D.nyaoStats).every(k => [].concat(D.nyaoStats[k]).every(v => v <= 255));
     o.enemySix = Object.keys(B.enemies).filter(k => B.enemies[k].hist).every(k => { const h = B.enemies[k].hist; return ['atk', 'int', 'lead', 'spd', 'luck', 'grd'].every(x => h[x] > 0 && h[x] <= 255); });
     o.lubuSix = hist('呂布');
+    o.allChars = Object.keys(D.characters).every(id => id === 'nyao' || (D.fixedStats[id] && D.fixedStats[id].length === 6));
+    Game.fresh(); const xr = Game.makeMember('xurong'); const xa = Game.base(xr, 'atk'); BL.gainExp(xr, BL.expFor(30)); o.xurong = [xa, Game.base(xr, 'atk'), Game.base(xr, 'spd'), Game.base(xr, 'grd')]; o.xurongOk = xa === 192 && Game.base(xr, 'atk') === 192 && xr.level >= 25;
+    o.allGens = Object.keys(B.enemies).every(k => !(B.enemies[k].boss || B.enemies[k].eSkills) || B.enemies[k].hist);
     // 貓妖路線
     Game.fresh(); Game.flags.route = 'wit'; let ny = Game.makeMember('nyao'); o.witInt = Game.base(ny, 'int'); o.witAtk = Game.base(ny, 'atk');
     Game.flags.route = 'force'; ny = Game.makeMember('nyao'); o.forceAtk = Game.base(ny, 'atk'); o.forceInt = Game.base(ny, 'int');
@@ -75,6 +78,8 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
   check('六項能力皆在 0~255、每位都不偏科到不合理', r.six, r.six);
   check('敵將六項能力皆固定在 255 以內', r.enemySix && r.lubuSix.spd >= 230, r.lubuSix);
   check('速度、統率、守備、智力都會影響傷害，敵將也用六項能力', r.spdOk && r.leadOk && r.tIntOk && r.enemyUnit, [r.spdD, r.leadD, r.tIntD, r.enemyUnit]);
+  check('招收的敵將、所有人物能力都固定且合理（徐榮武力 192 不隨等級變）', r.allChars && r.xurongOk, r.xurong);
+  check('所有頭目與將領（含無名將領）都有六項能力', r.allGens);
   check('no page errors', errors.length === 0, errors);
   console.log(pass + ' passed, ' + fail + ' failed'); await br.close(); process.exit(fail ? 1 : 0);
 })();
