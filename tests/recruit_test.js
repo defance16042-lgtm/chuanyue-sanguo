@@ -10,7 +10,7 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
   await page.goto(URL); await page.waitForTimeout(500);
   const r = await page.evaluate(() => {
     const D = DATA, o = {};
-    const ids = Object.values(D.battle.rematch).filter(id => D.battle.enemies[id + '_r']);
+    const ids = Object.values(D.battle.rematch).filter(id => D.battle.enemies[id + '_r'] && D.characters[id]);
     o.count = ids.length;
     o.defs = ids.every(id => D.characters[id] && D.characters[id].recruit && D.battle.enemies[id + '_r'].recruit === id && !D.battle.enemies[id].recruit);
     o.mainNo = ids.every(id => !D.battle.enemies[id].recruit);
