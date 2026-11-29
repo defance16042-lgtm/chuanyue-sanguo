@@ -324,3 +324,7 @@ CI 使用 Node.js 22。Playwright 需安裝 Chromium 才能執行瀏覽器測試
 - 戰鬥訊息框寫出行動與傷害／回復（「X使出Y，Z 兵力 -N　爆擊！」）；顯示速度放慢（MSG_MS 1300、DMG_MS 1200）。
 - UI 修正：招收館「後備」標籤移到名字下方不再壓到等級；旅店選單「招收人物」縮短；對話選項框依最長選項自動加寬（不再超出畫面）。
 - tests/pass56_test.js 新增。
+
+## v0.64.1（修正：鄴城重逢後劉備、張飛沒有歸隊）
+- 原因：recruit 動作遇到 recruited_ 旗標（第一章就設了）直接 return，離隊的劉備／張飛永遠回不來。
+- 修法：scenes.js recruit 動作新增 again:true（已招收過、現在不在隊伍／招收館才補人；隊伍滿了送招收館）；ch4b.js 重逢對話兩人都加 again:true。game.js restore 對舊存檔（ye_meet 已設）自動補回劉備、張飛。tests/rejoin_test.js 新增。

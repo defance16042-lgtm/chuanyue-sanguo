@@ -172,6 +172,14 @@
       Game.equipInv = Object.assign({}, d.equipInv || {});
       Game.advisor = d.advisor || null; Game.formation = d.formation || 'none';
       Game.party.forEach(function (m) { if (m.tp >= (m.tpMax || 0)) Game.fullTp(m); });
+      // 舊存檔修復（v0.64.0 前的錯誤）：鄴城重逢後劉備、張飛沒有歸隊 → 補回（隊伍滿了就送招收館）
+      if (Game.flags.ye_meet) ['liubei', 'zhangfei'].forEach(function (id) {
+        if (Game.hasMember(id) || !D.characters[id]) return;
+        const m = Game.makeMember(id), lv = Game.topLevel();
+        if (lv > 1 && window.BattleLogic) window.BattleLogic.gainExp(m, window.BattleLogic.expFor(lv));
+        m.hp = m.hpMax; Game.fullTp(m);
+        if (Game.party.length < Game.MAX_PARTY) Game.party.push(m); else Game.roster.push(m);
+      });
       Game.playtime = d.playtime || 0;
       Game.gold = typeof d.gold === 'number' ? d.gold : 0;
       Game.items = Object.assign({ herb: 0, tonic: 0, smoke: 0 }, d.items || {});

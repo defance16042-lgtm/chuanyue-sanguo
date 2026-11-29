@@ -263,12 +263,12 @@
     { speaker: '袁紹', text: '……罷了。顏良、文丑已死，殺了你也換不回他們。玄德，你兄弟就留下吧。' },
     { speaker: '劉備', text: '本初兄寬宏大量，備感激不盡。……雲長，二位嫂嫂呢？' },
     { speaker: '關羽', text: '兩位嫂嫂在後頭的車上，一路平安。', set: { ye_meet: true, ch4_end: true } },
-    { speaker: '', text: '（劉備與張飛再度加入隊伍。）', act: { recruit: 'liubei' } },
-    { speaker: '', text: '', act: { recruit: 'zhangfei' } },
+    { speaker: '', text: '（劉備回到了隊伍。）', act: { recruit: 'liubei', again: true } },
+    { speaker: '', text: '（張飛也回來了。）', act: { recruit: 'zhangfei', again: true } },
     { speaker: '', text: '【第四章　許都風雲　完】（官渡之戰、烏巢火攻與新兵書，將在後續版本登場。）' }
   ];
   S.ye_yuanshao2 = [{ speaker: '袁紹', text: '玄德，你的兄弟都到齊了。……可惜我軍有田豐，不聽我的，現在他還關在牢裡。' }];
-  // 張飛／劉備歸隊要用 'recruit'：它只檢查 recruited_ 旗標，所以第一次離隊後還能重新加入
+  // 張飛／劉備歸隊用 recruit + again:true（recruited_ 旗標在第一章已設，不加 again 會被擋掉）
   // ================= 主線任務重排 =================
   D.mainQuest = D.mainQuest.filter(function (q) { return q.world !== 'world4'; });
   D.mainQuest.push(

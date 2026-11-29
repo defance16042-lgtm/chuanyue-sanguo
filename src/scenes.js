@@ -1256,13 +1256,15 @@
       if (a.hall) { E.push(new HallScene()); return; }
       if (a.save) { E.push(new SaveScene('save', true)); return; }
       if (a.recruit) {
-        if (G.flags['recruited_' + a.recruit]) return;
+        // 已在隊伍或招收館就不重複加入；曾經招收過但中途離隊的人（劉備、張飛等），要用 again:true 才能歸隊
+        if (G.party.some(function (m0) { return m0.id === a.recruit; }) || (G.roster || []).some(function (m0) { return m0.id === a.recruit; })) return;
+        if (G.flags['recruited_' + a.recruit] && !a.again) return;
         const m = G.makeMember(a.recruit), lv = G.topLevel();
-        if (G.party.length >= G.MAX_PARTY) { this.say('隊伍已滿（最多 ' + G.MAX_PARTY + ' 人）。'); return; }
         if (lv > 1) window.BattleLogic.gainExp(m, window.BattleLogic.expFor(lv));
         m.hp = m.hpMax; G.fullTp(m);
-        G.party.push(m); G.flags['recruited_' + a.recruit] = true;
-        this.say(m.name + '加入了隊伍！');
+        G.flags['recruited_' + a.recruit] = true;
+        if (G.party.length >= G.MAX_PARTY) { G.roster.push(m); this.say('隊伍已滿，' + m.name + '先到招收館等你。'); }
+        else { G.party.push(m); this.say(m.name + '加入了隊伍！'); }
       } else if (a.guest) {
         if ((G.flags['guest_' + a.guest] && !a.again) || G.party.length >= G.MAX_PARTY || G.party.some(function (m) { return m.id === a.guest; })) return;
         const m = G.makeMember(a.guest), lv = G.party[0].level;
