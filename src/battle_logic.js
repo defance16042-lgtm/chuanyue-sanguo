@@ -341,6 +341,8 @@
       } else if (kind === 'revive') {
         const h = Math.max(1, Math.round(t.hpMax * skill.pct)); t.hp = h; t.confused = 0; t.buffs = {}; t.defending = false; t.stun = 0; t.dot = null;
         resEv.push({ type: 'msg', text: t.name + '復活了！' }); resEv.push({ type: 'heal', target: t, amount: h, hpAfter: t.hp });
+      } else if (kind === 'rally') {
+        t.extraTurn = true; resEv.push({ type: 'status', target: t, text: t.name + '奉令再動！' });   // 號令：同伴在這一步之後立刻再行動一次
       } else if (kind === 'tpgive') {
         const g = Math.max(1, Math.min(Math.round(a.int * power0), t.tpMax - t.tp)); t.tp += g;
         resEv.push({ type: 'tp', target: t, amount: g });
@@ -499,6 +501,7 @@
       case 'cleanse': t = '解除' + who + '的混亂、震暈、中毒與能力下降' + (s.healPct ? '，並回復最大兵力的' + pc(s.healPct) : ''); break;
       case 'taunt': t = s.turns + '回合內敵人多半會攻擊自己，防禦提高' + pc(s.mult - 1); break;
       case 'revive': t = '讓' + who + '復活，兵力回復到最大的' + pc(s.pct); break;
+      case 'rally': t = '號令一名同伴，在這一步之後立刻再行動一次'; break;
       case 'tpgive': t = '把戰術點分給' + who + '，' + (s.target === 'allAlly' ? '每人' : '') + '約智力×' + s.power; break;
       default: t = '';
     }

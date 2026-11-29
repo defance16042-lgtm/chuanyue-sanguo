@@ -157,6 +157,7 @@ const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', 
     }
     stepExec() {
       const b = this.b;
+      const self0 = this;
       while (!this.queue.length) {
         const o = BL.outcome(b);
         if (o) return this.finish(o);
@@ -173,6 +174,7 @@ const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', 
         this.actor = u;
         const action = u.side === 'party' ? (this.plans[u.idx] || { type: 'attack' }) : BL.planEnemy(b, u);
         this.queue = BL.perform(b, u, action);
+        b.party.concat(b.enemies).forEach(function (x) { if (x.extraTurn) { x.extraTurn = false; if (x.hp > 0 && !x.escaped) self0.order.splice(self0.oi, 0, x); } });   // 號令再動：插在下一位之前
         if (b.fled) { this.queue.push({ type: 'none' }); }
       }
       const ev = this.queue.shift();
@@ -315,7 +317,7 @@ const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', 
           if (sk.choice) return { type: 'skill', skill: sk.id, auto: true, mode: hurt.length >= 2 ? 'all' : undefined, target: hurt[0] };
           return { type: 'skill', skill: sk.id, auto: true, target: hurt[0] };
         }
-        const cure = of(['cleanse']);
+        const cure = of(['cleanse', 'rally']);
         if (cure.length && alive.some(function (u) { return u.confused > 0 || u.stun > 0 || u.dot; }) && Math.random() < 0.7) return { type: 'skill', skill: cure[0].id, auto: true, target: alive.filter(function (u) { return u.confused > 0 || u.stun > 0 || u.dot; })[0] };
         const offense = of(['tact', 'dot', 'stun', 'confuse', 'debuff', 'discord', 'assassinate', 'defect', 'seal']).filter(function (k) {
           return k.kind !== 'defect' || foesAlive.some(function (e) { return !e.boss; });

@@ -7,9 +7,9 @@ TOWNS = {'fancheng': (30, 14), 'longzhong': (14, 32), 'shuijing': (46, 34)}
 TOWN_NAME = {'fancheng': '樊城', 'longzhong': '隆中', 'shuijing': '水鏡莊'}
 TIER = {'fancheng': 19, 'longzhong': 19, 'shuijing': 19}
 ROADS = [('fancheng', 'longzhong'), ('fancheng', 'shuijing'), ('longzhong', 'shuijing')]
-VILLAGES = {}
-VILLAGE_NAME = {}
-CAVES5 = {}
+VILLAGES = {'tanxi': (24, 22), 'baihe': (46, 22), 'zhulin': (30, 42)}   # 檀溪村、白河村、竹林村
+VILLAGE_NAME = {'tanxi': '檀溪村', 'baihe': '白河村', 'zhulin': '竹林村'}
+CAVES5 = {'cave12': (6, 42), 'cave13': (58, 28)}   # 臥龍後山洞、檀溪暗河洞
 GATE = (2, 24)
 GARRISON = {}
 SOLID = set('T~')
@@ -121,6 +121,9 @@ _ns['TOWN_SPEC'] = {
  'fancheng': dict(tpl='T2', deco=[(6, 5, 'Y'), (19, 6, 'Y'), (9, 8, 'X'), (14, 8, 'X'), (5, 11, 'f'), (13, 17, 'Y')]),
  'longzhong': dict(tpl='V', deco=[(2, 8, 'Y'), (21, 8, 'Y'), (7, 16, 'f')]),
  'shuijing': dict(tpl='V', deco=[(3, 7, 'Y'), (20, 7, 'Y'), (5, 11, 'X'), (18, 17, 'X'), (12, 8, 'f')]),
+ 'tanxi': dict(tpl='V', deco=[(2, 6, 'X'), (21, 6, 'X'), (6, 17, 'Y'), (17, 17, 'Y'), (12, 8, 'f')]),
+ 'baihe': dict(tpl='V', deco=[(3, 7, 'Y'), (20, 7, 'Y'), (5, 11, 'X'), (18, 17, 'X')]),
+ 'zhulin': dict(tpl='V', deco=[(2, 8, 'Y'), (21, 8, 'Y'), (7, 16, 'f'), (16, 16, 'f')]),
 }
 make_town = _ns['make_town']; doors_of = _ns['doors_of']
 
@@ -129,8 +132,36 @@ import re
 _wsrc = open('tools/build_world.py').read()
 _cns = {'random': random, 'collections': collections, 'json': json, 're': re}
 exec(_wsrc[_wsrc.index('CW, CH = 32, 26'):_wsrc.index('CAVE_FLOORS = {}')], _cns)
-CAVE_SPEC5 = {}
+CAVE_SPEC5 = {
+ 'cave12': dict(name='臥龍後山洞', enc='field19', bossName='張虎', bossSprite=47, seed=212, guard=('山洞哨兵', 2), guard2=('洞中頭目', 3),
+   chests=[[('c12c', dict(item={'herb3': 5, 'tonic3': 4})), ('c12e', dict(gold=7600))], [('c12a', dict(gold=8200)), ('c12f', dict(item={'herb3': 5, 'revive': 3}))],
+           [('c12b', dict(gear=['wl_helm'])), ('c12d', dict(gear=['wl_boots'])), ('c12g', dict(gold=7400))]],
+   npc_flag='cave12_sp_done', npc=('採藥的書童', 6, 'cave12_sp')),
+ 'cave13': dict(name='檀溪暗河洞', enc='field19', bossName='張允', bossSprite=19, seed=219, guard=('水軍哨兵', 2), guard2=('洞中小頭目', 3),
+   chests=[[('c13c', dict(item={'herb3': 5, 'tonic3': 4})), ('c13e', dict(gold=7800))], [('c13a', dict(gold=8400)), ('c13f', dict(item={'revive': 3, 'tonic3': 5}))],
+           [('c13b', dict(gear=['tx_spear'])), ('c13d', dict(gear=['tx_cloak'])), ('c13g', dict(gold=7600))]],
+   npc_flag='cave13_sp_done', npc=('渡河的漁夫', 8, 'cave13_sp')),
+}
+_cns['CAVE_TEXT'].update({
+ 'cave12': dict(tablet='「臥龍」——洞口的石壁上刻著一行小字：「此處不收徒，只收讀書人的耐心。」', statue='一尊蒙塵的老子像，供桌上擺著半卷被蟲蛀的竹簡。'),
+ 'cave13': dict(tablet='「檀溪」——石壁上有一道水痕，旁邊有人用炭寫：「躍馬處，勿近。」', statue='一尊被水浸濕的水神像，神像腳邊堆著幾匹馬鞍。'),
+ '_unused': dict(tablet='「江夏」——石壁上用刀刻著水位線，最高的一道旁邊寫著：「這一年，水淹到這裡。」', statue='一尊被水草纏住的水神像，供桌上擺著幾枚濕透的銅錢。'),
+ 'cave11': dict(tablet='「博望」——洞口的石頭上有人畫了一隻鳥，鳥嘴裡叼著一把火。', statue='一尊斷了手臂的山神像，有人用布條把斷臂綁了回去。')})
+_cns['SECRET'].update({'cave12': ('wl_charm', 1), 'cave13': ('tx_charm', 1)})
 CAVE_FLOORS = {}
+for _k in CAVES5:
+    _cns['CAVE_SPEC'][_k] = CAVE_SPEC5[_k]; CAVE_SPEC5[_k]['_k'] = _k
+    _fl = _cns['floors_of'](CAVES5[_k][0], CAVES5[_k][1], CAVE_SPEC5[_k])
+    for _f, _fd in enumerate(_fl):
+        _m = _fd['m']; _seen = {_fd['spawn']}; _q = collections.deque(_seen)
+        while _q:
+            _x, _y = _q.popleft()
+            for _a, _b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                _nx, _ny = _x + _a, _y + _b
+                if (_nx, _ny) not in _seen and _m[_ny][_nx] != 'w': _seen.add((_nx, _ny)); _q.append((_nx, _ny))
+        for _o in _fd['objects'] + _fd['npcs']: assert any((_o['x'] + _a, _o['y'] + _b) in _seen for _a, _b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))), (_k, _f, _o)
+        if _fd['down']: assert _fd['down'] in _seen
+    CAVE_FLOORS[_k] = _fl
 rows, tiers, zg = make_world()
 out = ['// 第六章「三顧茅廬」大地圖與城鎮（由 tools/build_ch6.py 產生，請改 py 再重新產生）',
        '(function () {', '  const D = window.DATA;',
@@ -161,5 +192,24 @@ for t, (x, y) in list(TOWNS.items()) + list(VILLAGES.items()):
     out.append('  D.maps.%s = %s;' % (t, json.dumps(mp, ensure_ascii=False)))
     out.append('  D.ch6Doors.%s = %s;' % (t, json.dumps(doors)))
 out.append('})();')
+co = ['// 第六章的洞穴（臥龍後山洞、檀溪暗河洞）：由 tools/build_ch6.py 產生', '(function () {', '  const D = window.DATA;']
+for k, fl in CAVE_FLOORS.items():
+    spec = CAVE_SPEC5[k]
+    for f, fd in enumerate(fl):
+        mid = k if f == 0 else '%s_%d' % (k, f + 1)
+        wps = []
+        if f == 0: wps.append(dict(x=fd['up'][0], y=fd['up'][1], to='world6', tx=CAVES5[k][0], ty=CAVES5[k][1] + 1, dir='down'))
+        else:
+            prev = fl[f - 1]; pid = k if f == 1 else '%s_%d' % (k, f)
+            wps.append(dict(x=fd['up'][0], y=fd['up'][1], to=pid, tx=prev['down'][0] - 1, ty=prev['down'][1], dir='left'))
+        if fd['down']:
+            nid = '%s_%d' % (k, f + 2); nxt = fl[f + 1]
+            wps.append(dict(x=fd['down'][0], y=fd['down'][1], to=nid, tx=nxt['spawn'][0], ty=nxt['spawn'][1], dir='right'))
+        mp = dict(name='%s・%s' % (spec['name'], '一二三'[f] + '層'), battleBg='cave', cave=True, encounter=dict(group=spec['enc'], rate=0.1, minSteps=4),
+                  tiles=[''.join(r) for r in fd['m']], start=dict(x=fd['spawn'][0], y=fd['spawn'][1], dir='right'), home=dict(map='world6'),
+                  warps=wps, npcs=fd['npcs'], objects=fd['objects'])
+        co.append('  D.maps.%s = %s;' % (mid, json.dumps(mp, ensure_ascii=False)))
+co.append('})();')
+open('data/ch6caves.js', 'w').write('\n'.join(co) + '\n')
 open('data/ch6world.js', 'w').write('\n'.join(out) + '\n')
 print({t: len(doors_of(make_town(t)[0])) for t in list(TOWNS) + list(VILLAGES)})

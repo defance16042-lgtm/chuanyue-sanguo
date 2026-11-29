@@ -307,3 +307,9 @@ CI 使用 Node.js 22。Playwright 需安裝 Chromium 才能執行瀏覽器測試
 ## v0.62.6
 - 升級經驗提高十倍：expFor 的增量係數 1.6 → 16（Lv1→2 需 368，Lv10 一級 3336，Lv30 一級 45858，Lv50 212335）。敵人經驗獎勵未動，升級會明顯變慢；如覺得太慢再調獎勵。
 - 六項能力全面上調（255 制）：劉備 [186,191,250,140,215,150] 等我軍全表重估；貓妖智將 智225武205／武將 武225智205 統200速210運235守170；敵將智力原值偏低，gen_stats62.js 以 0.5 次方曲線拉升（hist int）。STAT_K 196。
+
+## v0.63.0（第六章批次 2：三村、兩洞、四支線、兵書《司馬法》）
+- tools/build_ch6.py 產生 data/ch6world.js（world6 加三村：檀溪村 tanxi、白河村 baihe、竹林村 zhulin）與 data/ch6caves.js（cave12 臥龍後山洞、cave13 檀溪暗河洞，各三層）。內容在 data/ch6c.js（仿 ch5c.js）：頭目張虎、張允（歷史能力在 tools/hist62.json）、洞穴守將、村屋、村民、支線 q21~q24、裝備。
+- 新兵書《司馬法》（q24 獎勵）：技能 sima_ling，kind 'rally'「號令」：指定同伴在這一步之後立刻再行動一次（battle_logic 設 extraTurn，battle_scene 把該單位插回 order）。
+- 尚未做：第六章兩處關口/山口、第五章遺留兩處關口/山口（下一批：用 D.passKit.climb 與 fortress，參考 data/ch3b.js、tools/build_ch3.py 的 SHANKOU4）。
+- tests/ch6c_test.js 新增。
