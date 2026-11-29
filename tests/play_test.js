@@ -76,7 +76,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('menu -> status', (await st()).scene === 'StatusScene');
   await tap('z'); await tap('ArrowDown'); await tap('z');   // 角色資料是唯讀，不能配點
   s = await st();
-  check('status is read-only: fixed stats, no points', s.nyao.atk === 100 && s.nyao.int === 100 && s.nyao.points === undefined, s.nyao);
+  check('status is read-only: fixed stats, no points', s.nyao.atk === 150 && s.nyao.int === 150 && s.nyao.points === undefined, s.nyao);
   await shot('6_status');
   await tap('x'); await tap('x');
   check('status/menu close back to map', (await st()).scene === 'MapScene');
@@ -117,7 +117,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await tap('ArrowDown'); await tap('Enter');       // back to slot 1 (wraps): valid
   await sleep(400);
   s = await st();
-  check('valid save restores map, position, stats and flags', s.scene === 'MapScene' && s.map === 'zhuoxian' && s.pos.x === 16 && s.pos.y === 9 && s.nyao.atk === 60 && s.nyao.int === 225 && s.flags.route === 'wit', s);
+  check('valid save restores map, position, stats and flags', s.scene === 'MapScene' && s.map === 'zhuoxian' && s.pos.x === 16 && s.pos.y === 9 && s.nyao.atk === 200 && s.nyao.int === 225 && s.flags.route === 'wit', s);
   await shot('10_loaded');
 
   // window resize keeps integer scaling

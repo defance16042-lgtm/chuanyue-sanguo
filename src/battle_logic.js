@@ -28,7 +28,7 @@
     const G = root.Game, e = function (k) { return G && G.eff ? G.eff(m, k) : (m[k] || 0); };
     const sc = G && G.statScale ? G.statScale(m) : 1;   // 兵力換算（固定能力值 × 兵力）
     return { side: 'party', idx: i, ref: m, id: m.id, name: m.name, hp: m.hp, hpMax: m.hpMax, tp: Math.min(m.tp, G && G.tpMaxOf ? G.tpMaxOf(m) : m.tpMax), tpMax: G && G.tpMaxOf ? G.tpMaxOf(m) : m.tpMax, wtype: BL.weaponTypeOf(m), isAdvisor: !!(G && G.advisor && G.advisor === m.id),
-      terr: (root.DATA.characters[m.id] || {}).terrain || {}, home: (root.DATA.characters[m.id] || {}).home || 'plain', atk: e('atk') * sc, pow: G && G.bonus ? G.bonus(m, 'pow') : 0, int: e('int') * sc, def: e('def'), spd: e('spd'), lead: e('lead'), luck: e('luck'), cha: e('lead'), buffs: {}, confused: 0, defending: false, escaped: false };
+      terr: (root.DATA.characters[m.id] || {}).terrain || {}, home: (root.DATA.characters[m.id] || {}).home || 'plain', atk: e('atk') * sc, pow: G && G.bonus ? G.bonus(m, 'pow') : 0, int: e('int') * sc, def: e('def'), spd: e('spd') / (G && G.SC ? G.SC.spd : 1), lead: e('lead') / (G && G.SC ? G.SC.lead : 1), luck: e('luck') / (G && G.SC ? G.SC.luck : 1), cha: e('lead'), buffs: {}, confused: 0, defending: false, escaped: false };
   }
   // 武器種類：優先看身上裝備的武器，沒有就用角色本來的武器類別
   BL.weaponTypeOf = function (m) {
@@ -39,9 +39,10 @@
     const e = B.enemies[id];
     const GB = B.generalBoost || { boss: { hp: 1, atk: 1.12, int: 1.1, def: 1.03 }, gen: { hp: 1.1, atk: 1.25, int: 1.15, def: 1.05 } };
     const gb = e.boss ? GB.boss : e.eSkills ? GB.gen : { hp: 1, atk: 1, int: 1, def: 1 };   // 將領：兵力、攻、智、防都更強
-    const eh = Math.round(e.hp * gb.hp), ea = Math.round(e.atk * gb.atk), ei = Math.round((e.int != null ? e.int : e.atk) * gb.int), ed = Math.round(e.def * gb.def);
+    const H6 = e.hist, eh = Math.round(e.hp * gb.hp), ea = Math.round(e.atk * gb.atk), ei = Math.round((e.int != null ? e.int : e.atk) * gb.int), ed = Math.round(e.def * gb.def) + (H6 ? Math.round(H6.grd / 25) : 0);   // 敵將的守備也算進防禦
+    const SCL = root.Game && root.Game.SC || { spd: 8, luck: 8, lead: 2.55 };
     return { side: 'enemy', idx: i, id: id, name: e.name, hp: eh, hpMax: eh, tp: 999, tpMax: 999, eSkills: e.eSkills || null,
-      hist: e.hist || null, terr: e.terrain || {}, home: e.home || 'plain', atk: ea, pow: 0, int: ei, def: ed, spd: e.spd, lead: e.lead || 0, luck: e.luck || 0, cha: e.lead || 0, exp: e.exp, gold: e.gold, sprite: e.sprite, wtype: e.weapon || '刀', title: e.title, cls: e.cls, weapon: e.weapon, desc: e.desc, boss: !!e.boss, ai: e.ai || 'plain',
+      hist: e.hist || null, terr: e.terrain || {}, home: e.home || 'plain', atk: ea, pow: 0, int: ei, def: ed, spd: H6 ? H6.spd / SCL.spd : e.spd, lead: H6 ? H6.lead / SCL.lead : (e.lead || 0), luck: H6 ? H6.luck / SCL.luck : (e.luck || 0), cha: H6 ? H6.lead / SCL.lead : (e.lead || 0), exp: e.exp, gold: e.gold, sprite: e.sprite, wtype: e.weapon || '刀', title: e.title, cls: e.cls, weapon: e.weapon, desc: e.desc, boss: !!e.boss, ai: e.ai || 'plain',
       buffs: {}, confused: 0, defending: false };
   }
 
@@ -151,11 +152,12 @@
     const attack = (BL.eff(a, 'atk') * 2 + (a.pow || 0)) * BL.terrMul(b, a) * troopMul(a);
     const defense = BL.eff(t, 'def') * BL.terrMul(b, t) * (t.defending ? 1.5 : 1);
     const floor = BL.eff(a, 'atk') * 0.55 * troopMul(a) * power;   // 基本傷害：再硬的防禦也打得出傷
-    return Math.max(1, Math.round(Math.max(floor, (attack - defense) * power) * rnd(b, 0.9, 1.1) * lead(b, a) * crit(b, a)));
+    const spdMul = clamp(1 + (BL.eff(a, 'spd') - BL.eff(t, 'spd')) * 0.01, 0.85, 1.15);   // 速度快的一方先機佔優
+    return Math.max(1, Math.round(Math.max(floor, (attack - defense) * power) * rnd(b, 0.9, 1.1) * lead(b, a) * crit(b, a) * spdMul));
   }
   function tactDamage(b, a, t, power) {
     const attack = (BL.eff(a, 'int') * 2.2 + (a.pow || 0) * 0.25) * BL.terrMul(b, a) * troopMul(a);   // 計謀：智力＋武器加成
-    const defense = BL.eff(t, 'def') * 0.6 * BL.terrMul(b, t);
+    const defense = (BL.eff(t, 'def') * 0.6 + BL.eff(t, 'int') * 0.5) * BL.terrMul(b, t);   // 計謀：防禦＋對方智力抵擋
     const floor = BL.eff(a, 'int') * 0.5 * troopMul(a) * power;
     return Math.max(1, Math.round(Math.max(floor, (attack - defense) * power) * rnd(b, 0.9, 1.1) * lead(b, a)));
   }

@@ -17,11 +17,13 @@
   };
   Game.base = function (m, key) { const f = Game.fixedOf(m); return f && f[key] != null ? f[key] : (m[key] || 0); };
   // 兵力換算：武力、智力的戰場發揮隨兵力上限（等級）提高，每級只長兵力，所以能力值固定、傷害仍會隨兵力成長
+  // 速度、運氣、統率、守備是 255 制：進戰場時換算成戰鬥公式用的小數值（裝備加成同比例放大）
+  Game.SC = { spd: 8, luck: 8, lead: 2.55, grd: 25 };
   Game.STAT_K = 182;
   Game.statScale = function (m) { return Math.pow(Math.max(1, m.hpMax || 1), 0.55) / Game.STAT_K; };
   Game.recalc = function (m) {
     const f = Game.fixedOf(m); if (f) Object.keys(f).forEach(function (k) { m[k] = f[k]; });
-    m.def = Math.round(m.hpMax * 0.08 + (m.grd || 0) / 4); return m;
+    m.def = Math.round(m.hpMax * 0.08 + (m.grd || 0) / 25); return m;
   };
 
   // 裝備＋特性帶來的加成
@@ -40,7 +42,7 @@
   // 攻擊力＝武力×2＋裝備攻擊力；防禦力＝防禦（兵力、守備換算）＋裝備
   Game.eff = function (m, key) {
     if (key === 'pow') return Game.eff(m, 'atk') * 2 + Game.bonus(m, 'pow');
-    return Game.base(m, key) + Game.bonus(m, key);
+    return Game.base(m, key) + Game.bonus(m, key) * (Game.SC[key] || 1);   // 六項能力上限 255，裝備可以突破
   };
   // 大頭像編號（沒有就回傳 -1）
   Game.portraitOf = function (m) { const c = D.characters[m.id]; return c && typeof c.portrait === 'number' ? c.portrait : -1; };

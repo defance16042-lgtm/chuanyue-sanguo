@@ -19,12 +19,15 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     o.lubuTop = B.enemies.lubu.atk > B.enemies.xurong.atk && B.enemies.lubu.atk > B.enemies.huaxiong.atk;
     o.zf = D.fixedStats.zhangfei[0]; o.gy = D.fixedStats.guanyu[0]; o.zg = D.fixedStats.zhugeliang[1];
     o.zgMax = Object.keys(D.fixedStats).every(k => D.fixedStats[k][1] <= 255) && o.zg === 255;
+    o.six = Object.keys(D.fixedStats).every(k => D.fixedStats[k].length === 6 && D.fixedStats[k].every(v => v > 0 && v <= 255)) && Object.keys(D.nyaoStats).every(k => [].concat(D.nyaoStats[k]).every(v => v <= 255));
+    o.enemySix = Object.keys(B.enemies).filter(k => B.enemies[k].hist).every(k => { const h = B.enemies[k].hist; return ['atk', 'int', 'lead', 'spd', 'luck', 'grd'].every(x => h[x] > 0 && h[x] <= 255); });
+    o.lubuSix = hist('呂布');
     // 貓妖路線
     Game.fresh(); Game.flags.route = 'wit'; let ny = Game.makeMember('nyao'); o.witInt = Game.base(ny, 'int'); o.witAtk = Game.base(ny, 'atk');
     Game.flags.route = 'force'; ny = Game.makeMember('nyao'); o.forceAtk = Game.base(ny, 'atk'); o.forceInt = Game.base(ny, 'int');
     // 升級不長能力，只長兵力
     const m = Game.makeMember('guanyu'); const a0 = m.atk, i0 = m.int, h0 = m.hpMax; BL.gainExp(m, BL.expFor(30));
-    o.lv = m.level; o.fixed = m.atk === a0 && m.int === i0 && m.spd === 19; o.hpUp = m.hpMax > h0 * 5;
+    o.lv = m.level; o.fixed = m.atk === a0 && m.int === i0 && m.spd === 160; o.hpUp = m.hpMax > h0 * 5;
     // 裝備才加能力
     Game.equipInv = {}; const wid = Object.keys(D.equipment).filter(k => D.equipment[k].mods && D.equipment[k].mods.pow && Game.canEquip(m, k))[0];
     const eff0 = Game.eff(m, 'pow'); Game.equipInv[wid] = 1; Game.equip(m, 'weapon', wid); o.weaponAdds = Game.eff(m, 'pow') > eff0;
@@ -35,6 +38,12 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     o.lvDmg = [hit(lo, 30), hit(hi, 30)]; o.lvMore = o.lvDmg[1] > o.lvDmg[0] * 1.5;
     o.defDmg = [hit(hi, 30), hit(hi, 300)]; o.defLess = o.defDmg[1] < o.defDmg[0];
     const w = mkb('guanyu', 40), base = hit(w, 200); w.equip = { weapon: wid }; Game.equipInv = {}; const withW = hit(w, 200); o.weaponDmg = [base, withW]; o.weaponMore = withW > base;
+    // 六項能力都進傷害：速度（先機）、守備（防禦）、統率（全隊加成）、智力抵擋計謀
+    const hit2 = (mod) => { const x = mkb('guanyu', 40); Game.party = [x]; const b = BL.newBattle(Game.party, ['bandit'], { rng: () => 0.5 }); const t = b.enemies[0]; t.hp = t.hpMax = 999999; t.def = 100; mod(b, b.party[0], t); BL.perform(b, b.party[0], { type: 'attack', target: t }); return 999999 - t.hp; };
+    o.spdD = [hit2((b, a, t) => { t.spd = 0; a.spd = 20; }), hit2((b, a, t) => { t.spd = 20; a.spd = 0; })]; o.spdOk = o.spdD[0] > o.spdD[1];
+    o.leadD = [hit2((b) => { b.leadBonus = 0; }), hit2((b) => { b.leadBonus = 0.25; })]; o.leadOk = o.leadD[1] > o.leadD[0];
+    o.tIntD = (() => { const run = iv => { const x = mkb('zhugeliang', 40); Game.party = [x]; const b = BL.newBattle(Game.party, ['bandit'], { rng: () => 0.5 }); const t = b.enemies[0]; t.hp = t.hpMax = 999999; t.def = 100; t.int = iv; b.party[0].tp = 99; B.skills.tt_fire = B.skills.tt_fire || { name: '火', tp: 1, kind: 'tact', target: 'one', power: 2 }; B.charSkills.zhugeliang = (B.charSkills.zhugeliang || []).concat(['tt_fire']); BL.perform(b, b.party[0], { type: 'skill', skill: 'tt_fire', target: t }); return 999999 - t.hp; }; return [run(0), run(80)]; })(); o.tIntOk = o.tIntD[0] > o.tIntD[1];
+    const eu = BL.newBattle([Game.makeMember('guanyu')], ['lubu'], { rng: () => 0.5 }).enemies[0]; o.enemyUnit = eu.hist && Math.abs(eu.spd - eu.hist.spd / 8) < 0.01 && Math.abs(eu.lead - eu.hist.lead / 2.55) < 0.01 && eu.def >= B.enemies.lubu.def + 7;
     // 計謀：智力高者更痛，武器也算進去
     const tact = (x) => { Game.party = [x]; const b = BL.newBattle(Game.party, ['bandit'], { rng: () => 0.5 }); const t = b.enemies[0]; t.hp = t.hpMax = 999999; t.def = 100; b.party[0].tp = 99; BL.perform(b, b.party[0], { type: 'skill', skill: 'tt_fire', target: t }); return 999999 - t.hp; };
     B.skills.tt_fire = B.skills.tt_fire || { name: '火', tp: 1, kind: 'tact', target: 'one', power: 2 };
@@ -51,7 +60,7 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
   check('呂布武力 255 為全軍最高', r.lubuMax);
   check('呂布 > 華雄 > 徐榮', r.order && r.lubuTop, r.battleOrder);
   check('張飛 253、關羽 250、孔明智力 255', r.zf === 253 && r.gy === 250 && r.zgMax);
-  check('貓妖智將路線智力 225／武將路線武力 225', r.witInt === 225 && r.forceAtk === 225 && r.witAtk === 60 && r.forceInt === 60, r);
+  check('貓妖智將智力 225武力 200／武將武力 225智力 200', r.witInt === 225 && r.forceAtk === 225 && r.witAtk === 200 && r.forceInt === 200, r);
   check('升級只長兵力，能力值固定', r.fixed && r.hpUp, r.lv);
   check('裝備能加攻擊', r.weaponAdds);
   check('兵力（等級）越高傷害越高', r.lvMore, r.lvDmg);
@@ -63,6 +72,9 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
   check('火燒新野是曹仁與李典（夏侯惇不在）', r.xinye.indexOf('曹仁') >= 0 && r.xinye.indexOf('李典') >= 0 && r.xinye.indexOf('夏侯惇') < 0, r.xinye);
   check('博望坡是夏侯惇、于禁、李典', r.bowang.slice(0, 3).join() === '夏侯惇,于禁,李典', r.bowang);
   check('陪襯名單只放歷史同陣營', r.esc);
+  check('六項能力皆在 0~255、每位都不偏科到不合理', r.six, r.six);
+  check('敵將六項能力皆固定在 255 以內', r.enemySix && r.lubuSix.spd >= 230, r.lubuSix);
+  check('速度、統率、守備、智力都會影響傷害，敵將也用六項能力', r.spdOk && r.leadOk && r.tIntOk && r.enemyUnit, [r.spdD, r.leadD, r.tIntD, r.enemyUnit]);
   check('no page errors', errors.length === 0, errors);
   console.log(pass + ' passed, ' + fail + ' failed'); await br.close(); process.exit(fail ? 1 : 0);
 })();
