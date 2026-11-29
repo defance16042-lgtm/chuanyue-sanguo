@@ -467,7 +467,7 @@
   BL.expFor = function (n) {
     if (n <= 1) return 0;
     for (let k = expCache.length; k <= n; k++) {
-      const j = k - 2, d = Math.round((23 + 10 * j + 0.9 * j * j + 0.02 * j * j * j) * (1 + Math.max(0, j - 8) * 0.04) * 1.6);   // 8 級之後再加陡，後期不會太好升   // 每一級的增量越來越大（立方曲線）
+      const j = k - 2, d = Math.round((23 + 10 * j + 0.9 * j * j + 0.02 * j * j * j) * (1 + Math.max(0, j - 8) * 0.04) * 16);   // 8 級之後再加陡，後期不會太好升   // 每一級的增量越來越大（立方曲線）
       expCache[k] = expCache[k - 1] + d;
     }
     return expCache[n];

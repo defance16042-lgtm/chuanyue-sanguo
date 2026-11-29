@@ -15,6 +15,8 @@ const six = (name, h) => {
   const grd = Math.min(220, Math.round(h[0] * 0.55 + lead * 0.3 + (j % 17) - h[1] * 0.1 + 10));
   return [h[0], h[1], lead, spd, luck, grd];
 };
+// 智力原表偏低（多為百分制感覺的低值）：以 0.5 次方曲線拉升到 255 制，100 級以下的莽將也有基本謀略
+Object.keys(H).forEach(n => { H[n][1] = Math.min(250, Math.round(255 * Math.pow(H[n][1] / 255, 0.5))); });
 const rows = Object.keys(B.enemies).filter(k => H[B.enemies[k].name]).map(k => ({ k, e: B.enemies[k], h: H[B.enemies[k].name] }));
 rows.sort((a, b) => a.e.atk - b.e.atk || a.k.localeCompare(b.k));
 const out = {}, BIN = 5, UP = { '呂布': 1.2, '華雄': 1.1 };   // 呂布最強：虎牢關三將依歷史排名 呂布 > 華雄 > 徐榮
@@ -28,7 +30,7 @@ for (let i = 0; i < rows.length; i += BIN) {
 // 無名將領（○○將）：依原本強度推算一組六項能力，戰場值不變
 Object.keys(B.enemies).forEach(k => {
   const e = B.enemies[k]; if (out[k] || H[e.name] || !(e.boss || e.eSkills || /^gen_/.test(k))) return;
-  const oi = e.int != null ? e.int : Math.round(e.atk * 0.4), atk = Math.round(Math.min(185, 55 + e.atk * 0.8)), int = Math.round(Math.min(150, 40 + oi * 0.9));
+  const oi = e.int != null ? e.int : Math.round(e.atk * 0.4), atk = Math.round(Math.min(185, 55 + e.atk * 0.8)), int = Math.round(255 * Math.pow(Math.min(150, 40 + oi * 0.9) / 255, 0.5));
   const q = six(e.name, [atk, int, Math.round((60 + atk * 0.3) / 2.3)]);
   out[k] = q.concat([e.atk, oi]);
 });

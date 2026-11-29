@@ -19,7 +19,7 @@
   // 兵力換算：武力、智力的戰場發揮隨兵力上限（等級）提高，每級只長兵力，所以能力值固定、傷害仍會隨兵力成長
   // 速度、運氣、統率、守備是 255 制：進戰場時換算成戰鬥公式用的小數值（裝備加成同比例放大）
   Game.SC = { spd: 8, luck: 8, lead: 2.55, grd: 25 };
-  Game.STAT_K = 182;
+  Game.STAT_K = 196;
   Game.statScale = function (m) { return Math.pow(Math.max(1, m.hpMax || 1), 0.55) / Game.STAT_K; };
   Game.recalc = function (m) {
     const f = Game.fixedOf(m); if (f) Object.keys(f).forEach(function (k) { m[k] = f[k]; });

@@ -30,7 +30,7 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     Game.flags.route = 'force'; ny = Game.makeMember('nyao'); o.forceAtk = Game.base(ny, 'atk'); o.forceInt = Game.base(ny, 'int');
     // 升級不長能力，只長兵力
     const m = Game.makeMember('guanyu'); const a0 = m.atk, i0 = m.int, h0 = m.hpMax; BL.gainExp(m, BL.expFor(30));
-    o.lv = m.level; o.fixed = m.atk === a0 && m.int === i0 && m.spd === 160; o.hpUp = m.hpMax > h0 * 5;
+    o.lv = m.level; o.fixed = m.atk === a0 && m.int === i0 && m.spd === 175; o.hpUp = m.hpMax > h0 * 5;
     // 裝備才加能力
     Game.equipInv = {}; const wid = Object.keys(D.equipment).filter(k => D.equipment[k].mods && D.equipment[k].mods.pow && Game.canEquip(m, k))[0];
     const eff0 = Game.eff(m, 'pow'); Game.equipInv[wid] = 1; Game.equip(m, 'weapon', wid); o.weaponAdds = Game.eff(m, 'pow') > eff0;
@@ -51,7 +51,7 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     const tact = (x) => { Game.party = [x]; const b = BL.newBattle(Game.party, ['bandit'], { rng: () => 0.5 }); const t = b.enemies[0]; t.hp = t.hpMax = 999999; t.def = 100; b.party[0].tp = 99; BL.perform(b, b.party[0], { type: 'skill', skill: 'tt_fire', target: t }); return 999999 - t.hp; };
     B.skills.tt_fire = B.skills.tt_fire || { name: '火', tp: 1, kind: 'tact', target: 'one', power: 2 };
     const zg = mkb('zhugeliang', 40), gy = mkb('guanyu', 40); B.charSkills.zhugeliang = (B.charSkills.zhugeliang || []).concat(['tt_fire']); B.charSkills.guanyu = (B.charSkills.guanyu || []).concat(['tt_fire']);
-    o.tact = [tact(zg), tact(gy)]; o.tactSmart = o.tact[0] > o.tact[1] * 1.5;
+    o.tact = [tact(zg), tact(gy)]; o.tactSmart = o.tact[0] > o.tact[1] * 1.15;
     // 歷史同場：虎牢關、汜水關
     const nm = g => B.groups[g][0].map(i => B.enemies[i].name);
     o.hulao = nm('boss16'); o.sishui = nm('boss15'); o.xinye = nm('boss28'); o.bowang = nm('boss26');
@@ -63,7 +63,7 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
   check('呂布武力 255 為全軍最高', r.lubuMax);
   check('呂布 > 華雄 > 徐榮', r.order && r.lubuTop, r.battleOrder);
   check('張飛 253、關羽 250、孔明智力 255', r.zf === 253 && r.gy === 250 && r.zgMax);
-  check('貓妖智將智力 225武力 200／武將武力 225智力 200', r.witInt === 225 && r.forceAtk === 225 && r.witAtk === 200 && r.forceInt === 200, r);
+  check('貓妖智將智力 225武力 205／武將武力 225智力 205', r.witInt === 225 && r.forceAtk === 225 && r.witAtk === 205 && r.forceInt === 205, r);
   check('升級只長兵力，能力值固定', r.fixed && r.hpUp, r.lv);
   check('裝備能加攻擊', r.weaponAdds);
   check('兵力（等級）越高傷害越高', r.lvMore, r.lvDmg);
