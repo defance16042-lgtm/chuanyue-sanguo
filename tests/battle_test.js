@@ -220,7 +220,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(100);
   }
   check('全體攻擊 runs several rounds by itself without asking for commands', !cmdAgain && maxRound >= 2, { cmdAgain, maxRound });
-  for (let i = 0; i < 12 && (await S()).scene !== 'MapScene'; i++) await tap('z', 40, 300);
+  await page.evaluate(() => { const b = Engine.top(); if (b.b && b.finish) { b.b.enemies.forEach(e => { e.hp = 0; }); b.finish('win'); } });
+  for (let i = 0; i < 20 && (await S()).scene !== 'MapScene'; i++) await tap('z', 40, 300);
   await page.evaluate(() => { Game.party.forEach(m => { m.atk = 1; m.hp = m.hpMax = 999; }); Engine.top().startBattle(['bandit', 'bandit', 'captain'], false); });
   for (let i = 0; i < 20 && (await S()).state !== 'cmd'; i++) await tap('z', 40, 120);
   await tap('ArrowRight'); await tap('z'); await tap('z'); await sleep(300);

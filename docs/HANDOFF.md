@@ -284,3 +284,6 @@ CI 使用 Node.js 22。Playwright 需安裝 Chromium 才能執行瀏覽器測試
 - data/hist_groups_v62.js：boss13/14/15/16/27/28 改成歷史同場名將（_e 副將版本）；B.histEscort 限制被打敗的將領只有歷史同陣營才會再出戰護衛。
 - 第六章批次 2 第一部分：data/ch6b.js 博望坡(boss26 夏侯惇/于禁/李典)、八門金鎖陣(boss27)、火燒新野(boss28)；夏侯惇/于禁/李典造型。
 - tests/stats_test.js 新增；balance/battle/equip 等測試改為新規則。sim_ch3.js 會設定 route。
+
+## v0.62.1
+- 修 CI：battle_test 在固定能力值後，全體攻擊測試的戰鬥拖太久，改為結束後強制收尾。v0.62.0 的 Windows 打包因此失敗，改發 v0.62.1。
