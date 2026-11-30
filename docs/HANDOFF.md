@@ -338,7 +338,7 @@ CI 使用 Node.js 22。Playwright 需安裝 Chromium 才能執行瀏覽器測試
 - 修法：第六章改名 c6boss1/2/3（ch6b.js、hist_groups_v62.js、ch6b_test、stats_test）；第五章恢復原編隊。新增 tests/groups_unique_test.js 掃描 data/*.js，編隊名稱不得重複定義。
 
 ## v0.65.0（第七章批次 1：趙雲歸隊、荊州大地圖、襄陽閉門、當陽）
-- 新夥伴趙雲（常駐核心，長槍）：美術走 recruit_chars/char_styles/hist_specs/party_chars 管線（地圖列 78、戰鬥列 72、頭像 195）；能力 [244,165,232,225,225,205] 固定（stats_v62.js）；技能 龍膽槍／單騎救主／百鳥朝鳳槍／七進七出（7 連擊）＋軍師計 常勝號令。定義在 data/ch7.js（CH 表，同徐庶、諸葛亮寫法）。
+- 新夥伴趙雲（常駐核心，長槍）：美術走 recruit_chars/char_styles/hist_specs/party_chars 管線（地圖列 78、戰鬥列 72、頭像 195）；能力 [244,200,232,225,225,205] 固定（stats_v62.js）；技能 龍膽槍／單騎救主／百鳥朝鳳槍／七進七出（7 連擊）＋軍師計 常勝號令。定義在 data/ch7.js（CH 表，同徐庶、諸葛亮寫法）。
 - 世界 7（荊州，tools/build_ch7.py → data/ch7world.js）：襄陽（xiangyang7）、當陽、江陵三城；ch7caves.js 暫為空殼（洞穴留批次 3）。
 - 流程：樊城（火燒新野後）趙雲歸隊 → 急使報劉表病逝、劉琮降曹（旗標 ch7_council，開啟世界6東邊 (62,24) 關門）→ 襄陽蔡瑁攔城（編隊 c7boss1，旗標 ch7_cm_down）→ 魏延開城門、劉備不入城（ch7_xy_done）→ 當陽父老會合（ch7_b1_end）。主線條目與 mainQuestEnd 已加。
 - tests/ch7_test.js：地圖、關門、連通、對話、趙雲、主線。批次 2（護民行軍、長坂坡三戰、漢津）與批次 3（村落／洞穴／山口關口／支線／兵書）尚未做。
