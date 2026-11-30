@@ -377,7 +377,7 @@
     if (!t) return '';
     const cur = D.maps[G.mapId];
     if (cur && cur.world && G.mapId === t.world && G.pos) return '從這裡往' + compass(G.pos, t);
-    if (G.mapId !== t.world) return t.world === 'world' ? '（目標在北方大地圖）' : (t.world === 'world3' ? '（目標在兗徐大地圖）' : t.world === 'world4' ? '（目標在許都大地圖）' : '（目標在關東大地圖）');
+    if (G.mapId !== t.world) { const wm = D.maps[t.world]; return '（目標在' + (wm ? wm.name : '另一張大地圖') + '）'; }
     return '';
   }
   function sideQuestMap(q) {
@@ -385,6 +385,19 @@
     const m = String(q.target || '').match(/^gen_(cave|shankou)(\d+)(?:_(\d+))?/);
     if (!m) return null;
     return m[1] + m[2] + (m[3] ? '_' + m[3] : '');
+  }
+  // 任務目標（洞穴／山口）在大地圖上的入口：回傳 { x, y, world, name }，找不到則 null
+  function worldEntrance(destId) {
+    if (!destId) return null;
+    const base = destId.replace(/_\d+$/, '');
+    for (let i = 0; i < D.worldIds.length; i++) {
+      const wid = D.worldIds[i], w = D.maps[wid]; if (!w) continue;
+      const sk = (w.shankou || []).concat(w.guan || []).find(function (k) { return k.id === base; });
+      if (sk) return { x: sk.x, y: sk.y, world: wid, name: sk.name };
+      const wp = (w.warps || []).find(function (k) { return k.to === base; });
+      if (wp) return { x: wp.x, y: wp.y, world: wid, name: (D.maps[base] && D.maps[base].name) || base };
+    }
+    return null;
   }
   function sideQuestGuide(q, st) {
     const giverMap = D.maps[q.giver], town = D.worldTowns && D.worldTowns[q.giver];
@@ -406,7 +419,10 @@
     if (dest) lines.push('目的地：' + dest.name);
     if (q.kind === 'fetch') lines.push('目標：' + q.itemName);
     else lines.push('目標：' + q.targetName + '（地圖深處守將）');
-    if (G.mapId === q.giver) lines.push('方位：' + compass(G.pos, q.npc) + '，離城前往目標區域。');
+    const ent = worldEntrance(destId), onWorld = D.maps[G.mapId] && D.maps[G.mapId].world;
+    if (ent && onWorld && G.mapId === ent.world && G.pos) lines.push('入口：' + ent.name + '，從這裡往' + compass(G.pos, ent));
+    else if (ent && ent.world !== G.mapId && D.maps[ent.world] && G.mapId !== destId) lines.push('入口：' + ent.name + '（在' + D.maps[ent.world].name + '）');
+    else if (G.mapId === q.giver) lines.push('方位：' + compass(G.pos, q.npc) + '，離城前往目標區域。');
     else if (G.mapId === destId && q.kind === 'fetch') lines.push('方位：' + compass(G.pos, q.chest) + '，前往任務物件。');
     else if (town && D.maps[G.mapId] && D.maps[G.mapId].world && G.mapId === town.world) lines.push('方位：委託城鎮在' + compass(G.pos, town));
     else if (town) lines.push('先前往' + (giverMap ? giverMap.name : q.giver) + '附近，再依任務地點進入目標區域。');
@@ -1409,6 +1425,12 @@
       // 支線導航標記：大地圖標出委託城鎮；進入任務洞穴後標出藏物／目標區入口。
       const activeSide = (D.sideQuests || []).filter(function (q) { return G.flags[q.id + '_start'] && !G.flags[q.id + '_done']; });
       if (this.map.world) {
+        activeSide.forEach(function (q) {   // 目標入口（洞穴／山口）也標 ◆
+          const ent = worldEntrance(sideQuestMap(q)); if (!ent || ent.world !== self.mapId || G.flags[q.id + '_done']) return;
+          const ex = ent.x * T - cam.x + 8, ey = ent.y * T - cam.y + 2;
+          if (ex < -12 || ey < -12 || ex > W + 12 || ey > H + 12) return;
+          if (Math.floor(E.time / 300) % 2) E.text(wc, '◆', ex, ey - 8, { size: 7, color: '#ff9a78', align: 'center' });
+        });
         activeSide.forEach(function (q) {
           const town = D.worldTowns && D.worldTowns[q.giver];
           if (!town || town.world !== self.mapId) return;
@@ -1540,5 +1562,5 @@
     }
   }
 
-  window.Scenes = { RecruitOffer: RecruitOfferScene, Hall: HallScene, Title: TitleScene, Map: MapScene, Dialog: DialogScene, Menu: MenuScene, Status: StatusScene, Save: SaveScene, Item: ItemScene, Equip: EquipScene, Shop: ShopScene, Formation: FormationScene, BattleForm: BattleFormScene, FieldSkill: FieldSkillScene, Quest: QuestScene, AudioSettings: AudioSettingsScene };
+  window.Scenes = { RecruitOffer: RecruitOfferScene, Hall: HallScene, Title: TitleScene, Map: MapScene, Dialog: DialogScene, Menu: MenuScene, Status: StatusScene, Save: SaveScene, Item: ItemScene, Equip: EquipScene, Shop: ShopScene, Formation: FormationScene, BattleForm: BattleFormScene, FieldSkill: FieldSkillScene, Quest: QuestScene, AudioSettings: AudioSettingsScene, sideQuestGuide: sideQuestGuide };
 })();
