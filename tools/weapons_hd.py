@@ -79,6 +79,18 @@ def weapon_hd(d, kind, grip, tip):
         d.polygon(pts, fill=W_STEEL, outline=W_OL)
         d.point(_pt(head, top, 0.6), fill=W_HI)
         _tassel(d, head)
+    elif kind == "axe":               # 大斧：長柄＋寬大的月牙斧刃（刃口朝外）＋背面小尖
+        butt, top, ux, uy = _pole(d, g, t)
+        a = _pt(butt, top, 0.70); b = _pt(butt, top, 0.99)
+        m = _pt(butt, top, 0.84)
+        def P(base, k, l):
+            return (base[0] + nx * k + ux * l, base[1] + ny * k + uy * l)
+        blade = [a, P(a, 4, -3), P(a, 9, -2), P(m, 12, 0), P(b, 9, 3), P(b, 4, 4), b]
+        d.polygon(blade, fill=(132, 142, 164, 255), outline=W_OL)
+        d.polygon([a, P(a, 3, -1), P(m, 5, 0), P(b, 3, 2), b, P(m, 1, 0)], fill=(96, 104, 126, 255))
+        d.line([P(a, 9, -2), P(m, 12, 0), P(b, 9, 3)], fill=(244, 248, 255, 255), width=1)
+        d.polygon([P(m, 0, 0), P(m, -4, 1), P(m, 0, 3)], fill=W_STEEL2, outline=W_OL)
+        _tassel(d, a)
     elif kind == "halberd":           # 方天畫戟：矛尖加兩側月牙刃
         butt, top, ux, uy = _pole(d, g, t)
         head = _pt(butt, top, 0.8)

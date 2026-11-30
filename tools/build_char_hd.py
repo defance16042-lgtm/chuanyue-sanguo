@@ -342,7 +342,7 @@ def row_frames_hd(kw, kind):
             body = base[0].rotate(90, expand=True)
             cell.alpha_composite(body, (8, 0))
             d = ImageDraw.Draw(cell)
-            col = BB.WOOD if kind in ("glaive", "spear", "lance", "halberd") else BB.STEEL
+            col = BB.WOOD if kind in ("glaive", "spear", "lance", "halberd", "axe") else BB.STEEL
             d.line([(10, 30), (30, 30)], fill=col, width=2)
             cells.append(cell); continue
         grip, tip, dx = BB.POSE[frame] if frame in BB.POSE else BB.POSE[0]
@@ -384,7 +384,7 @@ def battle_sheet(rows, mirror=False):
     return out
 
 
-KIND_OF = {"劍": "sword", "刀": "sabre", "矛": "spear", "槍": "lance", "扇": "fan"}
+KIND_OF = {"劍": "sword", "刀": "sabre", "矛": "spear", "槍": "lance", "扇": "fan", "斧": "axe", "弓": "bow"}
 KIND_OVERRIDE = {"nyao": "fan", "liubei": "swords", "guanyu": "glaive", "zhangfei": "spear", "lubu": "halberd", "dianwei": "halberd"}
 
 

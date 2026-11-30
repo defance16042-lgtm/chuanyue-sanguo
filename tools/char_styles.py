@@ -77,5 +77,6 @@ STYLES = {
     "xiahouyuan": dict(armor=(60, 70, 120), helm=("plume", (50, 58, 104)), face="fierce", wide=1),
     "ganning": dict(armor=(170, 60, 60), helm=("plume", (150, 50, 50)), face="fierce", wide=2),
     "zhaoyun": dict(armor=(214, 218, 230), helm=("plume", (200, 206, 222)), face="calm", wide=0),
+    "weiyan": dict(armor=(150, 40, 40), helm=("plume", (60, 50, 50)), face="fierce", wide=2),
     "huangzhong": dict(armor=(130, 96, 56), helm=("dome", (110, 80, 44)), face="calm", wide=1),
 }

@@ -55,6 +55,11 @@ def weapon(d, kind, grip, tip, frame):
     elif kind == "sabre":        # 大刀
         line(d, grip, tip, STEEL)
         d.point((gx, gy), fill=WOOD); d.point((gx - 1, gy + 1), fill=WOOD)
+    elif kind == "axe":          # 大斧：長柄加寬刃
+        line(d, (gx - 2, gy + 5), tip, WOOD)
+        for k in (-1, 0, 1):
+            d.line([(tx + k - 1, ty + 1 + abs(k)), (tx + k + 1, ty + 3 - abs(k))], fill=STEEL)
+        d.point((tx - 2, ty + 2), fill=STEEL2); d.point((tx + 2, ty + 2), fill=STEEL2)
     elif kind == "bow":          # 弓：弧形加弦
         line(d, (gx + 1, gy - 4), (gx + 3, gy), WOOD); line(d, (gx + 3, gy), (gx + 1, gy + 4), WOOD)
         line(d, (gx + 1, gy - 4), (gx + 1, gy + 4), WHITE)
@@ -77,7 +82,7 @@ def row_frames(kw, kind):
             body = base[0].rotate(90, expand=True)
             cell.alpha_composite(body, (BODY_X, 0))
             d = ImageDraw.Draw(cell)
-            d.line([(BODY_X + 1, 15), (BODY_X + 15, 15)], fill=WOOD if kind in ("glaive", "spear") else STEEL)
+            d.line([(BODY_X + 1, 15), (BODY_X + 15, 15)], fill=WOOD if kind in ("glaive", "spear", "axe") else STEEL)
             cells.append(cell); continue
         grip, tip, dx = POSE[frame] if frame in POSE else POSE[0]
         body = base[1 if frame == 1 else 0]

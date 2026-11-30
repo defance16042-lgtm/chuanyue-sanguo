@@ -40,6 +40,7 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     Game.fresh(); const hx = Game.makeMember('xiahouyuan'); Game.party = [hx, Game.party[0]];
     const run = (grp, who) => { const b = BL.newBattle(Game.party, grp, { rng: () => 0.5 }); const ev = BL.perform(b, b.party[who], { type: 'attack', target: b.enemies[0] }); return ev.filter(e => e.type === 'dmg').length; };
     o.bowHits = run(['bandit'], 0); o.spearHits = run(['bandit'], 1);
+    Game.party[1].weapon = '斧'; const b3 = BL.newBattle(Game.party, ['bandit'], { rng: () => 0.5 }); b3.party[1].wtype = '斧'; o.axeHits = BL.perform(b3, b3.party[1], { type: 'attack', target: b3.enemies[0] }).filter(e => e.type === 'dmg').length;
     // 我軍偵察：畫面不出錯
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 224; const c = cv.getContext('2d');
     Game.fresh(); const m2 = Game.makeMember('guanyu'); Game.party = [Game.party[0], m2];
@@ -59,6 +60,7 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
   check('三位弓將：持弓、可再戰招收、有歷史能力與掉落', r.bowEnemies);
   check('弓類裝備齊備且商店有賣', r.bowEquip && r.shopBow);
   check('招收後夏侯淵／甘寧／黃忠持弓、六項固定 ≤255、有計謀', r.recruit.every(Boolean), r.recruit);
+  check('持斧平常攻擊連劈兩斧', r.axeHits === 2, r.axeHits);
   check('持弓平常攻擊連射兩箭', r.bowHits === 2 && r.spearHits === 1, [r.bowHits, r.spearHits]);
   check('我軍／敵軍偵察畫面可顯示', r.scout === true, r.scout);
   check('無執行期錯誤', errors.length === 0, errors.slice(0, 3));

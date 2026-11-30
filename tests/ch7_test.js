@@ -38,6 +38,13 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     const z = D.characters.zhaoyun; o.zy = !!z && z.weapon === '槍' && z.sprite === 78 && z.portrait === 195 && D.fixedStats.zhaoyun[0] === 244 && z.atk === 244;
     o.zySkills = B.charSkills.zhaoyun.map(x => Array.isArray(x) ? x[1] : x).every(k => B.skills[k]) && B.skills.zy_d.hits === 7;
     Game.fresh(); const m = Game.makeMember('zhaoyun'); o.member = !!m && m.id === 'zhaoyun';
+    // 魏延與斧
+    const wy = D.characters.weiyan; o.wy = !!wy && wy.weapon === '斧' && wy.sprite === 79 && wy.portrait === 196 && D.fixedStats.weiyan[0] === 228 && wy.atk === 228;
+    o.wySkills = B.charSkills.weiyan.map(x => Array.isArray(x) ? x[1] : x).every(k => B.skills[k]);
+    o.wyNpc = D.maps.xiangyang7.npcs.some(n => n.id === 'xy7_weiyan' && n.dialogue === 'c7_weiyan_join' && !!S.c7_weiyan_join && S.c7_weiyan_join.some(l => l.act && l.act.recruit === 'weiyan'));
+    o.axes = ['hand_axe', 'iron_axe', 'steel_axe', 'fine_axe', 'wide_axe', 'jing_axe', 'weiyan_axe'].every(k => D.equipment[k] && D.equipment[k].wtype === '斧');
+    o.axeShop = Object.keys(D.shops).filter(k => D.shopKinds[k] === 'weapon' && D.shops[k].some(i => D.equipment[i] && D.equipment[i].wtype === '斧')).length;
+    o.shopItemsOk = Object.keys(D.shops).every(k => D.shops[k].every(i => D.equipment[i] || /^(herb|tonic|revive|smoke)/.test(i)));
     // 蔡瑁一戰
     o.boss = B.groups.c7boss1[0].every(e => B.enemies[e]);
     o.bossCommon = ['caimao', 'wenpin'].every(e => B.enemies[e]);
@@ -55,6 +62,9 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
   check('房屋內部走得通', r.houses.every(Boolean) && r.houses.length >= 10, r.houses.length);
   check('NPC 對話都存在', r.dlg.length === 0, r.dlg);
   check('趙雲：長槍、固定能力、技能齊備', r.zy && r.zySkills && r.member);
+  check('魏延：持斧、固定能力、技能、襄陽入隊', r.wy && r.wySkills && r.wyNpc);
+  check('斧類裝備齊備且武器店有賣', r.axes && r.axeShop >= 5, r.axeShop);
+  check('商店貨品都存在', r.shopItemsOk);
   check('襄陽守將編隊', r.boss && r.bossCommon);
   check('主線任務條目', r.mq);
   check('新城鎮世界地圖回填旗標', r.backfill);

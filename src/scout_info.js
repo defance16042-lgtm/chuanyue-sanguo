@@ -12,7 +12,7 @@
       '兵力 ' + t.hp + '/' + t.hpMax + '　計略點 ' + t.tp + '/' + t.tpMax,
       six.slice(0, 3).map(function (k) { return nm[k] + ' ' + v(k); }).join('　'),
       six.slice(3).map(function (k) { return nm[k] + ' ' + v(k); }).join('　'),
-      '武器種類 ' + wtype + (wtype === '弓' ? '（平常攻擊連射兩箭）' : '') + '　攻擊 ' + (Number(t.atk || 0) * 2 + Number(t.pow || 0)) + '　防禦 ' + Math.round(t.def || 0),
+      '武器種類 ' + wtype + (wtype === '弓' ? '（平常攻擊連射兩箭）' : wtype === '斧' ? '（平常攻擊連劈兩斧）' : '') + '　攻擊 ' + (Number(t.atk || 0) * 2 + Number(t.pow || 0)) + '　防禦 ' + Math.round(t.def || 0),
       gear.slice(0, 3).join('　'), gear.slice(3).join('　'),
       '計謀：' + (sk.length ? sk.join('、') : '無')
     ];

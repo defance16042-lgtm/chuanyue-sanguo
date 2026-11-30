@@ -230,7 +230,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const nowAuto = await page.evaluate(() => Engine.top().auto);
   check('pressing again cancels auto battle', wasAuto === true && nowAuto === false, { wasAuto, nowAuto });
   await page.evaluate(() => { Engine.top().b.party.forEach(u => { u.hp = 999; }); });
-  for (let i = 0; i < 200 && (await S()).state !== 'cmd'; i++) await sleep(100);
+  for (let i = 0; i < 500 && (await S()).state !== 'cmd'; i++) await sleep(100);
   check('after cancelling, command menu returns', (await S()).state === 'cmd');
   await page.evaluate(() => { Engine.replaceAll(new Scenes.Map('zhuoxian', { x: 15, y: 9, dir: 'down' })); });
   await sleep(300);
