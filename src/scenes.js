@@ -299,9 +299,10 @@
     constructor() { this.sel = 0; }
     volumes() { return window.Audio2 ? window.Audio2.getVolumes() : { music: 0.3, sfx: 0.3 }; }
     update() {
-      if (E.hit.cancel || E.hit.ok && this.sel === 3) { E.pop(); return; }
-      if (E.hit.up) this.sel = (this.sel + 3) % 4;
-      if (E.hit.down) this.sel = (this.sel + 1) % 4;
+      if (E.hit.cancel || E.hit.ok && this.sel === 4) { E.pop(); return; }
+      if (E.hit.up) this.sel = (this.sel + 4) % 5;
+      if (E.hit.down) this.sel = (this.sel + 1) % 5;
+      if (this.sel === 3 && (E.hit.left || E.hit.right || E.hit.ok) && G.setBattleSpeed) G.setBattleSpeed(G.battleSpeed + (E.hit.left ? -1 : 1));
       if (this.sel === 0 && (E.hit.left || E.hit.right || E.hit.ok)) {
         if (window.Audio2) window.Audio2.setMusicMuted(!window.Audio2.isMusicMuted());
       } else if ((this.sel === 1 || this.sel === 2) && (E.hit.left || E.hit.right)) {
@@ -312,8 +313,8 @@
       }
     }
     drawUI(c) {
-      E.panel(c, 35, 34, 186, 156);
-      E.text(c, '音量設定', 128, 42, { align: 'center', color: GOLD });
+      E.panel(c, 35, 30, 186, 170);
+      E.text(c, '音量與戰鬥設定', 128, 42, { align: 'center', color: GOLD });
       const v = this.volumes(), muted = window.Audio2 && window.Audio2.isMusicMuted();
       E.text(c, (this.sel === 0 ? '▶ ' : '　') + '音樂播放　' + (muted ? '關閉' : '開啟'), 48, 64, { size: 9, color: this.sel === 0 ? GOLD : '#f4f4ff' });
       [['音樂音量', v.music], ['音效音量', v.sfx]].forEach(function (row, i) {
@@ -323,8 +324,9 @@
         c.fillStyle = '#e5b94e'; c.fillRect(122, y + 3, Math.round(62 * row[1]), 7);
         E.text(c, Math.round(row[1] * 100) + '%', 190, y, { size: 8, color: '#f4f4ff' });
       }, this);
-      E.text(c, (this.sel === 3 ? '▶ ' : '　') + '返回', 48, 143, { size: 9, color: this.sel === 3 ? GOLD : '#f4f4ff' });
-      E.text(c, '左右調整　確認切換音樂　取消返回', 128, 166, { align: 'center', size: 7, color: GREY });
+      E.text(c, (this.sel === 3 ? '▶ ' : '　') + '戰鬥速度　' + (window.BATTLE_SPEEDS ? window.BATTLE_SPEEDS[G.battleSpeed].name : '中'), 48, 136, { size: 9, color: this.sel === 3 ? GOLD : '#f4f4ff' });
+      E.text(c, (this.sel === 4 ? '▶ ' : '　') + '返回', 48, 156, { size: 9, color: this.sel === 4 ? GOLD : '#f4f4ff' });
+      E.text(c, '左右調整　確認切換　取消返回', 128, 180, { align: 'center', size: 7, color: GREY });
     }
   }
 

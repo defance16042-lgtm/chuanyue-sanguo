@@ -6,7 +6,17 @@
 const FORM_TP = 2;
 const D0 = window.DATA;
 const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', '偵察'];
-  const MSG_MS = 1300, DMG_MS = 1200;   // 顯示速度放慢，方便看清楚訊息與傷害
+  const MSG_MS = 1300, DMG_MS = 1200;
+  const BATTLE_SPEEDS = [{ name: '低', mul: 0.75 }, { name: '中', mul: 1 }, { name: '高', mul: 1.8 }];
+  (function () {   // 戰鬥速度記在瀏覽器：V 鍵在戰鬥中切換（也可在「設定」裡調）
+    let v = 1; try { v = parseInt(localStorage.getItem('cs_bspeed'), 10); } catch (e) { v = 1; }
+    window.Game.battleSpeed = v >= 0 && v <= 2 ? v : 1;
+    window.Game.setBattleSpeed = function (n) { window.Game.battleSpeed = ((n % 3) + 3) % 3; try { localStorage.setItem('cs_bspeed', String(window.Game.battleSpeed)); } catch (e) { /* ignore */ } };
+    window.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'v' || ev.key === 'V') && !ev.repeat && window.Engine && window.Engine.top() && window.Engine.top().constructor.name === 'BattleScene') window.Game.setBattleSpeed(window.Game.battleSpeed + 1);
+    });
+  })();
+  window.BATTLE_SPEEDS = BATTLE_SPEEDS;   // 顯示速度放慢，方便看清楚訊息與傷害
   // 戰鬥小人（24×24，有武器與揮砍／施法動作）所在的列；沒有的人暫時用地圖小人
   const BATTLE_ROW = { nyao: 0, liubei: 1, guanyu: 2, zhangfei: 3, caocao: 4, luzhi: 5 };
   // 依實際裝備種類繪製手持像素武器；物理攻擊時隨動作揮砍或突刺。
@@ -233,7 +243,8 @@ const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', 
 
     // ---- 指令選擇 ----
     update(dt) {
-      if (this.auto && this.state === 'exec') dt *= 2.3;   // 全體攻擊：動畫與等待整體加快
+      dt *= BATTLE_SPEEDS[window.Game.battleSpeed != null ? window.Game.battleSpeed : 1].mul;   // 戰鬥速度：低／中／高
+      if (this.auto && this.state === 'exec') dt *= 3;   // 全體攻擊：動畫與等待整體加快
       this.time += dt;
       this.b.party.forEach(function (u) { if (u.tx != null && u.x !== u.tx) { u.x += (u.tx - u.x) * Math.min(1, dt / 160); if (Math.abs(u.tx - u.x) < 0.5) u.x = u.tx; } });   // 滑進陣形站位
       const self0 = this; this.b.party.concat(this.b.enemies).forEach(function (u) {
@@ -594,6 +605,7 @@ const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', 
     drawUI(c) {
       const b = this.b, self = this;
       if (this.autoOff > 0) this.autoOff -= 16;
+      E.text(c, '速度：' + BATTLE_SPEEDS[window.Game.battleSpeed].name + '（V 切換）', 3, 1, { size: 6, color: '#8a8aa0' });
       if (this.state === 'exec' && (this.auto || this.autoOff > 0))
         E.text(c, this.auto ? '自動戰鬥中　按確定取消' : '已取消，本回合結束後回到指令', 128, 1, { size: 8, color: GOLD, align: 'center' });
       // 兩側名單：名字、兵力數字、兵力條
