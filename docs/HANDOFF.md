@@ -332,3 +332,7 @@ CI 使用 Node.js 22。Playwright 需安裝 Chromium 才能執行瀏覽器測試
 ## v0.64.2
 - 自動戰鬥（全體攻擊）速度 2.3 倍 → 4 倍（手動訊息放慢後，自動要更快）。
 - 新增戰鬥速度 低／中／高（Game.battleSpeed，記在 localStorage cs_bspeed；戰鬥中按 V 切換，設定頁也能調；倍率 0.75/1/1.8，自動戰鬥再 ×3）。
+
+## v0.64.3（修正：第六章編隊名稱蓋掉第五章頭目）
+- 原因：ch6b.js 的 boss26/27/28（博望坡、八門金鎖陣、火燒新野）與 ch5.js 的 boss26/27/28（審配、袁尚、蔡瑁）同名，後載入的第六章蓋掉第五章，導致第五章這三場頭目戰變成夏侯惇／曹仁。
+- 修法：第六章改名 c6boss1/2/3（ch6b.js、hist_groups_v62.js、ch6b_test、stats_test）；第五章恢復原編隊。新增 tests/groups_unique_test.js 掃描 data/*.js，編隊名稱不得重複定義。

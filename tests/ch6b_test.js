@@ -20,7 +20,7 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     o.back = F.map(id => { const w = nm[id].warps[0], g = w6.warps.find(x => x.to === id); return w.to === 'world6' && w.tx === g.x && w.ty === g.y + 1; });
     // 敵人與掉落
     o.enemies = ['xiahoudun', 'yujin', 'lidian'].map(id => { const e = B.enemies[id]; return !!e && e.boss && B.enemies[id + '_r'] && B.rematch[id + '_down'] === id && D.drops[id] && D.equipment[D.drops[id][0]]; }).every(Boolean);
-    o.groups = ['boss26', 'boss27', 'boss28'].every(g => B.groups[g][0].every(id => B.enemies[id]));
+    o.groups = ['c6boss1', 'c6boss2', 'c6boss3'].every(g => B.groups[g][0].every(id => B.enemies[id]));
     o.sprites = ['xiahoudun', 'yujin', 'lidian'].map(id => B.enemies[id].sprite);
     // 旗標流程
     const flags = { ch5_end: true, ch6_zhuge_join: true, ch6_xushu_rec: true }; let changed = true, guard = 0;
@@ -45,7 +45,7 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     o.questTargets = D.mainQuest.slice(-6).every(q => nm[q.to] || D.worldTowns[q.to]);
     // 戰鬥：三個頭目群可以真的開戰
     Game.fresh(); Game.party = ['nyao', 'liubei', 'guanyu', 'zhangfei'].map(Game.makeMember);
-    o.fight = ['boss26', 'boss27', 'boss28'].map(g => BattleLogic.newBattle(Game.party, B.groups[g][0], { flags: {}, rng: () => 0.5, boss: true }).enemies.length);
+    o.fight = ['c6boss1', 'c6boss2', 'c6boss3'].map(g => BattleLogic.newBattle(Game.party, B.groups[g][0], { flags: {}, rng: () => 0.5, boss: true }).enemies.length);
     return o;
   });
   check('三個戰場關口可達', r.gates.every(Boolean), r.gates); check('戰場地圖人物可達、對話存在', r.maps.every(Boolean), r.maps);

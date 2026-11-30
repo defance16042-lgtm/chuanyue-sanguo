@@ -18,9 +18,9 @@
   ['xiahoudun', 'yujin', 'lidian'].forEach(function (id) { EN[id + '_r'] = Object.assign({}, EN[id], { rematchOf: id }); D.applyTerrain(id + '_r', EN[id + '_r'], true); });
   Object.assign(D.terrainHome, { xiahoudun: 'plain', yujin: 'plain', lidian: 'plain' });
   // 三場戰鬥：博望坡（火攻）、八門金鎖陣（徐庶破陣）、火燒新野（曹軍殘部）
-  B.groups.boss26 = [['xiahoudun', 'yujin', 'lidian', 'cao_vet', 'cao_vet']];
-  B.groups.boss27 = [['caoren', 'cao_vet', 'cao_vet', 'yan_cav', 'cao_vet']];
-  B.groups.boss28 = [['caoren_r', 'xiahoudun_r', 'lidian_r', 'cao_vet', 'cao_vet']];
+  B.groups.c6boss1 = [['xiahoudun', 'yujin', 'lidian', 'cao_vet', 'cao_vet']];
+  B.groups.c6boss2 = [['caoren', 'cao_vet', 'cao_vet', 'yan_cav', 'cao_vet']];
+  B.groups.c6boss3 = [['caoren_r', 'xiahoudun_r', 'lidian_r', 'cao_vet', 'cao_vet']];
 
   // ================= 裝備 =================
   E.xiahou_spear = { name: '夏侯惇的矛', slot: 'weapon', wtype: '槍', mods: { pow: 98, grd: 3 }, price: 0, desc: '夏侯惇的長矛，矛頭上還掛著一小截紅纓。他說那是被他弟弟夏侯淵拿去綁頭髮用的第二條。' };
@@ -123,7 +123,7 @@
     { speaker: '劉備', text: '（引軍後退）夏侯將軍，備先走一步，改日再會！' },
     { speaker: '夏侯惇', text: '哪裡走！給我追！' },
     { speaker: '', text: '（曹軍追入博望坡深處，天色漸暗，兩側的草木，忽然在風裡沙沙作響。）' },
-    { speaker: '諸葛貓妖', text: '（……喵。孔明站在山頂，沒有動，他在看風向。）', act: { battle: 'boss26', flag: 'bowang_down', after: 'c6_bowang_after', fire: { rounds: [2, 4], pct: 0.15, texts: ['南面火起！山谷兩側的伏兵齊出，火把照亮了整座山，曹軍的輜重燒成一條火龍！', '東風正急，火借風勢，曹軍陣腳大亂，人馬自相踐踏！'] } } }
+    { speaker: '諸葛貓妖', text: '（……喵。孔明站在山頂，沒有動，他在看風向。）', act: { battle: 'c6boss1', flag: 'bowang_down', after: 'c6_bowang_after', fire: { rounds: [2, 4], pct: 0.15, texts: ['南面火起！山谷兩側的伏兵齊出，火把照亮了整座山，曹軍的輜重燒成一條火龍！', '東風正急，火借風勢，曹軍陣腳大亂，人馬自相踐踏！'] } } }
   ]);
   L('c6_bowang_after', [
     { speaker: '夏侯惇', text: '……中計了。……可惡，我早該聽李典的。' },
@@ -144,7 +144,7 @@
     { speaker: '徐庶', text: '貓妖、關將軍、張將軍，聽我號令：由東南角生門殺入，往正西景門衝出，再往正北休門回轉！' },
     { speaker: '曹仁', text: '什麼？！他……他竟然認得這個陣！' },
     { speaker: '劉備', text: '元直先生，此事就拜託先生了！' },
-    { speaker: '諸葛貓妖', text: '（……喵。陣一破，曹仁的人馬就像被拆開的鎖鏈，一環一環散了。）', act: { battle: 'boss27', flag: 'ch6_bm_done', after: 'c6_bamen_after', fire: { rounds: [1, 3], pct: 0.1, texts: ['徐庶指揮三軍，從生門殺入，陣腳瞬間被撕開一道口子！', '往景門衝出之後，陣形整個鬆脫，八門之間的聯繫被切斷！'] } } }
+    { speaker: '諸葛貓妖', text: '（……喵。陣一破，曹仁的人馬就像被拆開的鎖鏈，一環一環散了。）', act: { battle: 'c6boss2', flag: 'ch6_bm_done', after: 'c6_bamen_after', fire: { rounds: [1, 3], pct: 0.1, texts: ['徐庶指揮三軍，從生門殺入，陣腳瞬間被撕開一道口子！', '往景門衝出之後，陣形整個鬆脫，八門之間的聯繫被切斷！'] } } }
   ]);
   L('c6_bamen_after', [
     { speaker: '曹仁', text: '……這陣，是我昨夜才擺的。你……你到底是什麼人？' },
@@ -165,7 +165,7 @@
     { speaker: '諸葛亮', text: '趙雲、關羽、張飛，依計放火。……主公，這座城，明日起，不再是新野了。' },
     { speaker: '劉備', text: '先生，百姓呢？' },
     { speaker: '諸葛亮', text: '昨夜，已經全部轉移到樊城。主公放心。……放火。' },
-    { speaker: '諸葛貓妖', text: '（……喵。這是歷史裡最漂亮的一把火。我站在城外，聽見裡面的人在喊，也聽見自己的心跳。）', act: { battle: 'boss28', flag: 'ch6_end', after: 'c6_xinyefire_after', fire: { rounds: [1, 2, 3], pct: 0.2, texts: ['新野四門齊燃！熊熊大火沖天而起，曹軍擠在街巷裡，進退不得！', '大火越燒越旺，白河上游又傳來水聲——孔明的水計，也到了！', '曹軍丟盔棄甲，向許都方向潰逃！'] } } }
+    { speaker: '諸葛貓妖', text: '（……喵。這是歷史裡最漂亮的一把火。我站在城外，聽見裡面的人在喊，也聽見自己的心跳。）', act: { battle: 'c6boss3', flag: 'ch6_end', after: 'c6_xinyefire_after', fire: { rounds: [1, 2, 3], pct: 0.2, texts: ['新野四門齊燃！熊熊大火沖天而起，曹軍擠在街巷裡，進退不得！', '大火越燒越旺，白河上游又傳來水聲——孔明的水計，也到了！', '曹軍丟盔棄甲，向許都方向潰逃！'] } } }
   ]);
   L('c6_xinyefire_after', [
     { speaker: '曹仁', text: '……我……撤！全軍撤退！' },

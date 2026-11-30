@@ -54,7 +54,7 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     o.tact = [tact(zg), tact(gy)]; o.tactSmart = o.tact[0] > o.tact[1] * 1.15;
     // 歷史同場：虎牢關、汜水關
     const nm = g => B.groups[g][0].map(i => B.enemies[i].name);
-    o.hulao = nm('boss16'); o.sishui = nm('boss15'); o.xinye = nm('boss28'); o.bowang = nm('boss26');
+    o.hulao = nm('boss16'); o.sishui = nm('boss15'); o.xinye = nm('c6boss3'); o.bowang = nm('c6boss1');
     // 劇情頭目陪襯能力不亂跑
     o.esc = B.histEscort && B.histEscort.lubu.join() === 'huaxiong' && !B.histEscort.huaxiong;
     return o;

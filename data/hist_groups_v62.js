@@ -18,8 +18,8 @@
   // 虎牢關：董卓麾下李傕、郭汜守關，呂布領并州狼騎
   set('boss16', ['lubu', esc('gen_cave5_3', 0.6), esc('guosi', 0.22), 'langqi', 'langqi']);
   // 八門金鎖陣：曹仁與李典；火燒新野：曹仁、李典領兵
-  set('boss27', ['caoren', 'lidian', 'cao_vet', 'yan_cav', 'cao_vet']);
-  set('boss28', ['caoren_r', 'lidian_r', 'cao_vet', 'cao_vet', 'yan_cav']);
+  set('c6boss2', ['caoren', 'lidian', 'cao_vet', 'yan_cav', 'cao_vet']);
+  set('c6boss3', ['caoren_r', 'lidian_r', 'cao_vet', 'cao_vet', 'yan_cav']);
   // 頭目戰曾被打敗的將領能不能一起出戰：只有歷史上同陣營的才行（頭目 → 可同行的將領）
   B.histEscort = {
     lubu: ['huaxiong'], xurong: ['huaxiong', 'lubu'], guosi: ['huaxiong', 'xurong'], fanchou: ['guosi', 'xurong'],
