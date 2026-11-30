@@ -52,4 +52,5 @@ RC = [
     ("xiahouyuan", dict(pal=P(1, BLK, (60, 70, 120), (220, 200, 120)), beard="short", wild=False, hat=(50, 58, 104), plume=(200, 70, 60)), "bow"),
     ("ganning",    dict(pal=P(2, BLK, (170, 60, 60), (230, 200, 90)), beard=None, wild=True, hat=(150, 50, 50), plume=(230, 200, 90)), "bow"),
     ("huangzhong", dict(pal=P(2, GRY, (130, 96, 56), (210, 190, 120)), beard="long", wild=False, hat=(110, 80, 44)), "bow"),
+    ("zhaoyun",    dict(pal=P(0, BLK, (214, 218, 230), (120, 160, 210)), beard=None, wild=False, hat=(200, 206, 222), plume=(240, 240, 250)), "spear"),
 ]
