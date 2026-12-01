@@ -12,7 +12,7 @@
       '兵力 ' + t.hp + '/' + t.hpMax + '　計略點 ' + t.tp + '/' + t.tpMax,
       six.slice(0, 3).map(function (k) { return nm[k] + ' ' + v(k); }).join('　'),
       six.slice(3).map(function (k) { return nm[k] + ' ' + v(k); }).join('　'),
-      '武器種類 ' + wtype + (wtype === '弓' ? '（平常攻擊連射兩箭）' : wtype === '斧' ? '（平常攻擊連劈兩斧）' : '') + '　攻擊 ' + (Number(t.atk || 0) * 2 + Number(t.pow || 0)) + '　防禦 ' + Math.round(t.def || 0),
+      '武器種類 ' + wtype + (wtype === '弓' ? '（平常攻擊連射兩箭）' : wtype === '斧' ? '（平常攻擊連劈兩斧）' : '') + '　攻擊 ' + Math.round(Number(t.atk || 0) * 2 + Number(t.pow || 0)) + '　防禦 ' + Math.round(t.def || 0),
       gear.slice(0, 3).join('　'), gear.slice(3).join('　'),
       '計謀：' + (sk.length ? sk.join('、') : '無')
     ];
@@ -35,8 +35,8 @@
       const skill = B.skills[id];
       return skill ? skill.name : String(id);
     });
-    const attack = Number(t.atk || 0) * 2 + Number(t.pow || 0);
-    const armor = Number(t.def || 0);
+    const attack = Math.round(Number(t.atk || 0) * 2 + Number(t.pow || 0));
+    const armor = Math.round(Number(t.def || 0));
     const lines = [
       '武力 ' + (t.hist ? t.hist.atk : t.atk || 0) + '　智力 ' + (t.hist ? t.hist.int : t.int || 0) + '　統率 ' + (t.hist ? t.hist.lead : t.lead || 0),
       '速度 ' + (t.hist ? t.hist.spd : t.spd || 0) + '　運氣 ' + (t.hist ? t.hist.luck : t.luck || 0) + (t.hist ? '　守備 ' + t.hist.grd : ''),

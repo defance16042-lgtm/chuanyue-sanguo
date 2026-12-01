@@ -1,7 +1,7 @@
 // Drives the real game in headless Chromium with real key presses.
 const { chromium } = require('playwright');
 const OUT = require('os').tmpdir();
-const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
+const URL = 'file://' + require('path').resolve(__dirname, '../index.html') + '?oldtowns';
 
 let pass = 0, fail = 0;
 const check = (name, ok, extra) => { (ok ? pass++ : fail++); console.log((ok ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? '  -> ' + JSON.stringify(extra) : '')); };
@@ -102,7 +102,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await shot('8_inn');
   await tap('ArrowDown'); await tap('ArrowDown'); await sleep(700);  // (5,7) is the exit door
   s = await st();
-  check('exit door returns to town at (5,5)', s.map === 'zhuoxian' && s.pos.x === 5 && s.pos.y === 5, { map: s.map, pos: s.pos });
+  const innBack = await page.evaluate(() => DATA.maps.inn.warps.find(w => w.to === 'zhuoxian'));
+  check('exit door returns to the inn door of the town', s.map === 'zhuoxian' && s.pos.x === innBack.tx && s.pos.y === innBack.ty, { map: s.map, pos: s.pos, back: innBack });
 
   // reload the page and load the save from the title screen
   await page.evaluate(() => { localStorage.setItem('chuanyue-sanguo-v1-slot2', JSON.stringify({ version: 99, mapId: 'zhuoxian' })); localStorage.setItem('chuanyue-sanguo-v1-slot1', '{not json'); });

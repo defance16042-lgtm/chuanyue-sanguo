@@ -1,6 +1,6 @@
 // 房子：每扇門都進得去、孫子兵法任務、一次性禮物、付錢購買、洞穴進度對話
 const { chromium } = require('playwright');
-const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
+const URL = 'file://' + require('path').resolve(__dirname, '../index.html') + '?oldtowns';   // 舊版城內座標（新版面由 town_layout_test 驗證）
 let pass = 0, fail = 0;
 const check = (n, ok, x) => { (ok ? pass++ : fail++); console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? '  -> ' + JSON.stringify(x) : '')); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));

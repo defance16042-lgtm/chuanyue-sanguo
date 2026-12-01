@@ -18,6 +18,7 @@
     zhaoyun:  [244, 200, 232, 225, 225, 205],
     weiyan:   [228, 110, 190, 165, 110, 150]
   };
+  Object.keys(D.wuSix || {}).forEach(function (id) { D.fixedStats[id] = D.wuSix[id].slice(); });   // 第八章東吳群將（data/wu.js）
   // 諸葛貓妖：選智將路線智力 225（武力 205），選武將路線武力 225（智力 205）；尚未選擇時兩項各 165
   D.nyaoStats = { force: [225, 205], wit: [205, 225], none: [165, 165], lead: 200, spd: 210, luck: 235, grd: 170 };
   // 招收的敵將與其他有名字的武將：沿用同名敵將的歷史六項能力（固定，不再成長）

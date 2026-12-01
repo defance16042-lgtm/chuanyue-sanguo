@@ -54,4 +54,18 @@ RC = [
     ("huangzhong", dict(pal=P(2, GRY, (130, 96, 56), (210, 190, 120)), beard="long", wild=False, hat=(110, 80, 44)), "bow"),
     ("zhaoyun",    dict(pal=P(0, BLK, (214, 218, 230), (120, 160, 210)), beard=None, wild=False, hat=(200, 206, 222), plume=(240, 240, 250)), "spear"),
     ("weiyan",     dict(pal=P(3, BLK, (150, 40, 40), (210, 170, 70)), beard="short", wild=True, hat=(60, 50, 50), plume=(210, 50, 50)), "axe"),
+    # ---- 第八章東吳群將（地圖第 80 列起）
+    ("zhouyu",     dict(pal=P(0, BLK, (176, 52, 66), (232, 204, 120)), beard="short", wild=False, hat=(130, 36, 52), plume=(240, 220, 150)), "sword"),
+    ("lusu",       dict(pal=P(1, BLK, (96, 110, 96), (220, 210, 150)), beard="long", wild=False, hat=(70, 84, 72)), "fan"),
+    ("huanggai",   dict(pal=P(2, GRY, (150, 56, 50), (200, 170, 90)), beard="long", wild=False, hat=(120, 44, 40)), "sabre"),
+    ("zhoutai",    dict(pal=P(3, BLK, (126, 60, 52), (200, 180, 110)), beard="short", wild=True, hat=None), "sabre"),
+    ("lingtong",   dict(pal=P(0, BRN, (190, 70, 70), (240, 230, 190)), beard=None, wild=False, hat=(150, 50, 52), plume=(250, 240, 220)), "swords"),
+    ("lvmeng",     dict(pal=P(1, BLK, (168, 60, 56), (210, 190, 120)), beard="short", wild=False, hat=(130, 44, 44)), "spear"),
+    ("luxun",      dict(pal=P(0, BLK, (86, 100, 140), (230, 230, 240)), beard=None, wild=False, hat=(60, 74, 112)), "sword"),
+    ("taishici",   dict(pal=P(2, BLK, (60, 80, 110), (210, 200, 140)), beard="short", wild=False, hat=(48, 64, 92), plume=(200, 80, 60)), "bow"),
+    ("sunshangxiang", dict(pal=P(0, BLK, (210, 80, 90), (250, 220, 150)), beard=None, wild=False, hat=(190, 64, 76)), "bow"),
+    ("jiangqin",   dict(pal=P(1, BLK, (150, 70, 56), (200, 180, 100)), beard="short", wild=False, hat=(110, 50, 44)), "sabre"),
+    ("handang",    dict(pal=P(2, BLK, (130, 90, 60), (210, 190, 120)), beard="short", wild=False, hat=(100, 70, 50)), "bow"),
+    ("chengpu",    dict(pal=P(1, GRY, (120, 48, 48), (220, 190, 100)), beard="long", wild=False, hat=(100, 40, 40), plume=(210, 60, 50)), "spear"),
+    ("xusheng",    dict(pal=P(1, BLK, (70, 96, 120), (210, 214, 224)), beard="short", wild=False, hat=(54, 76, 100)), "sabre"),
 ]

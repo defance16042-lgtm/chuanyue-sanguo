@@ -16,6 +16,7 @@
     });
     if (/(^|_)inn\d*$/.test(mid) && !inside[mid]) inside[mid] = '客棧';
   });
+  D.buildDoorLabels = function () {
   D.doorLabels = {};
   Object.keys(D.maps).forEach(function (mid) {
     const src = D.maps[mid]; if (src.world) return;
@@ -24,4 +25,6 @@
       (D.doorLabels[mid] = D.doorLabels[mid] || []).push({ x: w.x, y: w.y, text: t });
     });
   });
+  };
+  D.buildDoorLabels();
 })();

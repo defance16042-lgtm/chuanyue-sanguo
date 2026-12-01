@@ -135,7 +135,7 @@
 
   Game.snapshot = function () {
     return JSON.parse(JSON.stringify({
-      version: 1, mapId: Game.mapId, pos: Game.pos, flags: Game.flags,
+      version: 1, layoutV: 2, mapId: Game.mapId, pos: Game.pos, flags: Game.flags,
       party: Game.party, roster: Game.roster, gold: Game.gold, items: Game.items, equipInv: Game.equipInv, advisor: Game.advisor, formation: Game.formation, playtime: Game.playtime, savedAt: Date.now()
     }));
   };
@@ -145,9 +145,10 @@
     try {
       if (!d || d.version !== 1 || !D.maps[d.mapId] || !Array.isArray(d.party) || !d.party.length) return false;
       const m = D.maps[d.mapId];
-      if (!d.pos || d.pos.x < 0 || d.pos.y < 0 || d.pos.y >= m.tiles.length || d.pos.x >= m.tiles[0].length) return false;
+      if (!d.pos || (!m.laidOut && (d.pos.x < 0 || d.pos.y < 0 || d.pos.y >= m.tiles.length || d.pos.x >= m.tiles[0].length))) return false;
       Game.mapId = d.mapId;
       Game.pos = { x: d.pos.x, y: d.pos.y, dir: d.pos.dir || 'down' };
+      if (m.laidOut && d.layoutV !== 2 && m.start) Game.pos = { x: m.start.x, y: m.start.y, dir: m.start.dir || 'up' };   // 舊存檔停在改版前的城內座標 → 改站到南門口
       Game.flags = d.flags || {};
       Game.party = d.party;
       Game.roster = Array.isArray(d.roster) ? d.roster.filter(function (m) { return m && D.characters[m.id]; }) : [];

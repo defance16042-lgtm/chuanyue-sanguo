@@ -14,11 +14,16 @@
   D.terrainHome.zhaoyun = 'plain';
   Object.keys(CH).forEach(function (id) { D.characters[id] = CH[id]; D.applyTerrain(id, CH[id], true); });
   const SK = B.skills;
-  SK.zy_a = { name: '龍膽槍', tp: 3, kind: 'phys', target: 'one', power: 2.1, fx: 'thrust' };
+  SK.zy_a = { name: '龍膽槍', tp: 3, kind: 'phys', target: 'one', power: 2.8, fx: 'thrust' };
   SK.zy_b = { name: '單騎救主', tp: 5, kind: 'buff', target: 'self', stat: 'spd', mult: 1.6, turns: 3, fx: 'wind', extra: { stat: 'atk', mult: 1.2 } };
-  SK.zy_c = { name: '百鳥朝鳳槍', tp: 8, kind: 'phys', target: 'all', power: 0.9, fx: 'whirl' };
-  SK.zy_d = { name: '七進七出', tp: 14, kind: 'phys', target: 'one', power: 0.55, fx: 'multithrust', hits: 7 };
-  B.charSkills.zhaoyun = ['zy_a', [3, 'zy_b'], [8, 'zy_c'], [16, 'zy_d']];
+  SK.zy_c = { name: '百鳥朝鳳槍', tp: 8, kind: 'phys', target: 'all', power: 1.3, fx: 'whirl' };
+  SK.zy_d = { name: '七進七出', tp: 14, kind: 'phys', target: 'one', power: 0.85, fx: 'multithrust', hits: 7 };
+  B.charSkills.zhaoyun = ['zy_a', [3, 'zy_b'], [6, 'zy_e'], [8, 'zy_c'], [12, 'zy_f'], [16, 'zy_d'], [20, 'zy_g'], [24, 'zy_h'], [28, 'zy_i']];
+  SK.zy_e = { name: '常山龍吟', tp: 6, kind: 'debuff', target: 'all', stat: 'atk', mult: 0.7, turns: 3, fx: 'roar' };
+  SK.zy_f = { name: '血染征袍', tp: 10, kind: 'phys', target: 'one', power: 4.6, fx: 'bloodslash', leech: 0.3 };
+  SK.zy_g = { name: '一身是膽', tp: 12, kind: 'buff', target: 'allAlly', stat: 'atk', mult: 1.35, turns: 4, fx: 'up_r', extra: { stat: 'def', mult: 1.2 } };
+  SK.zy_h = { name: '槍挑曹營', tp: 16, kind: 'phys', target: 'all', power: 2.0, fx: 'dragon' };
+  SK.zy_i = { name: '青釭奪命', tp: 18, kind: 'phys', target: 'one', power: 6.5, fx: 'execute', lowBonus: 1.8 };
   B.advisorSkills.zhaoyun = [[1, 'adv_zhaoyun_a']];
   SK.adv_zhaoyun_a = { name: '常勝號令', tp: 6, kind: 'buff', target: 'allAlly', stat: 'spd', mult: 1.35, turns: 4, fx: 'wind' };
 

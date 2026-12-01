@@ -8,7 +8,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 N = 32
-COUNT = 52
+COUNT = 68
 
 
 def put(im, x, y, c):
@@ -800,6 +800,204 @@ def guan_gate():
     return im
 
 
+def village_hd():
+    """大地圖的村莊：96x96（3x3 格）。三間茅草頂土牆小屋、籬笆、水井、一棵樹，屋頂冒炊煙。透明底。"""
+    S = 96
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    OL = (36, 26, 24, 255)
+    rng = random.Random(77)
+    def px(x, y, c):
+        if 0 <= x < S and 0 <= y < S:
+            im.putpixel((int(x), int(y)), c if len(c) == 4 else c + (255,))
+    def rect(x0, y0, x1, y1, c):
+        for y in range(int(y0), int(y1) + 1):
+            for x in range(int(x0), int(x1) + 1):
+                px(x, y, c)
+    def sh(c, k):
+        return tuple(max(0, min(255, int(v + k))) for v in c[:3])
+    def hut(x0, y0, w, h, wall, thatch):
+        # 土牆
+        for y in range(y0 + 9, y0 + 9 + h):
+            for x in range(x0, x0 + w):
+                k = 10 - (y - y0 - 9) * 20 / h - (x - x0) * 10 / w + rng.choice((-4, 0, 0, 4))
+                px(x, y, sh(wall, k))
+        for x in range(x0 - 1, x0 + w + 1): px(x, y0 + 9 + h, OL)
+        for y in range(y0 + 8, y0 + 9 + h): px(x0 - 1, y, OL); px(x0 + w, y, OL)
+        # 門與小窗
+        dx = x0 + w // 2 - 3
+        rect(dx, y0 + 9 + h - 10, dx + 5, y0 + 8 + h, (92, 62, 42)); rect(dx, y0 + 9 + h - 11, dx + 5, y0 + 9 + h - 11, OL)
+        px(dx + 4, y0 + 9 + h - 5, (230, 200, 120))
+        rect(x0 + 3, y0 + 14, x0 + 6, y0 + 17, (50, 40, 44)); rect(x0 + 3, y0 + 14, x0 + 6, y0 + 14, (120, 90, 60))
+        # 茅草屋頂：由脊往下加寬，草絲紋理
+        for y in range(y0, y0 + 10):
+            t = (y - y0) / 9
+            hw = w / 2 * (0.35 + 0.65 * t) + 3 * t
+            cx = x0 + w / 2
+            for x in range(int(cx - hw) - 1, int(cx + hw) + 2):
+                d = x - cx
+                if abs(d) > hw + 0.3: continue
+                k = 18 - 36 * (d + hw) / max(1, 2 * hw) - t * 14
+                c = sh(thatch, k + rng.choice((-6, 0, 0, 6)))
+                if (x + y * 2) % 5 == 0: c = sh(c, -22)
+                if abs(d) > hw - 1.1 or y == y0: c = OL
+                px(x, y, c)
+        for x in range(int(x0 - 4), int(x0 + w + 4)): px(x, y0 + 10, OL)
+    def smoke(x, y):
+        for i, (dx, r) in enumerate(((0, 2), (2, 3), (1, 3), (3, 4))):
+            cx, cy = x + dx, y - i * 5
+            for yy in range(-r, r + 1):
+                for xx in range(-r, r + 1):
+                    if xx * xx + yy * yy <= r * r: px(cx + xx, cy + yy, (232, 232, 238, 150 - i * 25))
+    # 地面陰影
+    for x in range(4, 92): px(x, 94, (20, 20, 30, 90)); px(x, 95, (20, 20, 30, 55))
+    # 後排兩間、前排一間
+    hut(6, 22, 26, 20, (206, 178, 134), (176, 138, 66))
+    hut(62, 26, 26, 18, (198, 170, 126), (160, 120, 58))
+    hut(30, 52, 32, 24, (214, 186, 140), (190, 148, 70))
+    smoke(20, 22)
+    # 樹
+    for yy in range(-9, 10):
+        for xx in range(-10, 11):
+            if (xx / 10) ** 2 + (yy / 9) ** 2 <= 1:
+                px(48 + xx, 24 + yy, sh((64, 130, 62), -8 + rng.choice((-10, 0, 0, 12)) + (yy * -1)))
+    for x in range(38, 59):
+        px(x, 33, (0, 0, 0, 0)) if False else None
+    rect(46, 33, 49, 46, (100, 70, 46)); rect(45, 33, 45, 46, OL); rect(50, 33, 50, 46, OL)
+    # 水井
+    rect(70, 70, 82, 80, (150, 146, 156)); rect(70, 70, 82, 71, (186, 182, 190))
+    for x in range(69, 84): px(x, 69, OL); px(x, 81, OL)
+    for y in range(69, 82): px(69, y, OL); px(83, y, OL)
+    rect(72, 72, 80, 76, (40, 60, 92))
+    rect(70, 60, 71, 70, (110, 80, 50)); rect(81, 60, 82, 70, (110, 80, 50)); rect(70, 59, 82, 60, (120, 90, 56))
+    # 籬笆
+    for x in range(6, 28, 4):
+        rect(x, 80, x + 1, 90, (150, 112, 70)); px(x, 79, (150, 112, 70))
+    rect(6, 83, 27, 84, (126, 92, 58)); rect(6, 88, 27, 88, (126, 92, 58))
+    for x in range(66, 90, 4): rect(x, 84, x + 1, 92, (150, 112, 70))
+    rect(66, 87, 89, 88, (126, 92, 58))
+    # 小路
+    for y in range(78, 94):
+        for x in range(42, 52):
+            if im.getpixel((x, y))[3] == 0: px(x, y, (198, 166, 110, 200))
+    return im
+
+
+# ---------------------------------------------------------------- 城牆（城內地圖外圍）
+WALL_C = (126, 138, 160)
+def _sh(c, k): return tuple(max(0, min(255, int(v + k))) for v in c[:3])
+def _brick_fill(im, x0, y0, x1, y1, base, rng):
+    for y in range(y0, y1 + 1):
+        row = (y - y0) // 8; off = 8 if row % 2 else 0
+        for x in range(x0, x1 + 1):
+            k = 12 - (y - y0) * 22 / max(1, y1 - y0) + rng.choice((-4, 0, 0, 4))
+            c = _sh(base, k)
+            if (y - y0) % 8 == 7: c = _sh(base, -46)
+            elif (x - x0 + off) % 16 == 15: c = _sh(base, -38)
+            elif (y - y0) % 8 == 0: c = _sh(c, 10)
+            put(im, x, y, c)
+
+_GR = None
+def wall_front():
+    global _GR
+    _GR = town_grass()
+    """城牆正面：上緣有一排垛口，下面是青灰磚牆。"""
+    rng = random.Random(61); im = Image.new("RGBA", (N, N), WALL_C + (255,))
+    _brick_fill(im, 0, 10, 31, 31, WALL_C, rng)
+    for x in range(0, 32):
+        if (x // 8) % 2 == 0:
+            for y in range(1, 10): put(im, x, y, _sh(WALL_C, 14 - y * 2 + (6 if x % 8 == 0 else 0)))
+            put(im, x, 1, _sh(WALL_C, 40))
+        else:
+            for y in range(1, 10): put(im, x, y, (24, 30, 48, 0)) if False else None
+    for x in range(0, 32):
+        if (x // 8) % 2 == 1:
+            for y in range(0, 10): im.putpixel((x, y), _GR.getpixel((x, y)))
+    for x in range(0, 32): put(im, x, 9, _sh(WALL_C, -60)); put(im, x, 10, _sh(WALL_C, 30))
+    for x in range(0, 32):
+        if (x // 8) % 2 == 0: put(im, x, 0, (30, 34, 48)); 
+    for y in range(1, 10):
+        for x in (0, 7, 16, 23):
+            if (x // 8) % 2 == 0 or True: put(im, x, y, (30, 34, 48)) if (x % 16 in (0, 7)) and (x // 8) % 2 == 0 else None
+    return im
+
+def wall_body():
+    rng = random.Random(62); im = Image.new("RGBA", (N, N), WALL_C + (255,))
+    _brick_fill(im, 0, 0, 31, 31, _sh(WALL_C, -10), rng)
+    return im
+
+def wall_side():
+    """東西側城牆（由上往下看）：石砌牆頂，中間一道淺色走道，兩邊有邊緣。"""
+    rng = random.Random(63); im = Image.new("RGBA", (N, N), WALL_C + (255,))
+    for y in range(32):
+        for x in range(32):
+            k = rng.choice((-4, 0, 4))
+            c = _sh(WALL_C, -6 + k)
+            if x in (0, 31): c = _sh(WALL_C, -64)
+            elif x in (1, 30): c = _sh(WALL_C, 24)
+            elif x in range(7, 25): c = _sh((176, 180, 190), k)
+            if (y % 10 == 9) and 7 <= x < 25: c = _sh(c, -26)
+            put(im, x, y, c)
+    return im
+
+def wall_tower():
+    """城角塔樓：方形石塔，頂上有垛口與一面小旗。"""
+    rng = random.Random(64); im = Image.new("RGBA", (N, N), WALL_C + (255,))
+    _brick_fill(im, 0, 0, 31, 31, _sh(WALL_C, -4), rng)
+    for x in range(3, 29):
+        for y in range(3, 29): put(im, x, y, _sh((150, 160, 180), (y - 3) * -0.8 + rng.choice((-3, 0, 3))))
+    for x in range(3, 29): put(im, x, 3, (30, 34, 48)); put(im, x, 28, (30, 34, 48))
+    for y in range(3, 29): put(im, 3, y, (30, 34, 48)); put(im, 28, y, (30, 34, 48))
+    for x in range(12, 20):
+        for y in range(10, 20): put(im, x, y, (36, 42, 60))
+    for y in range(4, 10): put(im, 25, y, (96, 64, 42))
+    for y in range(4, 8):
+        for x in range(26, 31): put(im, x, y, (210, 50, 44))
+    return im
+
+def city_gate():
+    """城門洞：青灰磚牆開一個拱形門洞，裡面是黃土路。"""
+    rng = random.Random(65); im = Image.new("RGBA", (N, N), WALL_C + (255,))
+    _brick_fill(im, 0, 0, 31, 31, WALL_C, rng)
+    for y in range(6, 32):
+        for x in range(6, 26):
+            cx = 16; dy = 6 + 10 - y if y < 16 else 0
+            inside = (x - cx) ** 2 + ((16 - y) ** 2 if y < 16 else 0) <= 100
+            if inside or y >= 16:
+                put(im, x, y, (30, 24, 28) if y < 14 else (198, 166, 110))
+    for y in range(6, 16):
+        for x in range(6, 26):
+            if (x - 16) ** 2 + (16 - y) ** 2 > 100 and (x - 16) ** 2 + (16 - y) ** 2 <= 130: put(im, x, y, _sh(WALL_C, 36))
+    for y in range(16, 32):
+        put(im, 5, y, _sh(WALL_C, 30)); put(im, 26, y, _sh(WALL_C, -50))
+    return im
+
+def hall_roof():
+    """內政屋屋頂：青綠琉璃瓦，瓦壟間有金色脊紋。"""
+    rng = random.Random(66); G = (40, 128, 120); im = Image.new("RGBA", (N, N), G + (255,))
+    for y in range(32):
+        for x in range(32):
+            k = rng.choice((-5, 0, 0, 5)) + (10 if (x % 8) < 2 else (-12 if (x % 8) > 5 else 0))
+            c = _sh(G, k)
+            if y % 8 == 7: c = _sh(G, -44)
+            elif y % 8 == 0: c = _sh(c, 16)
+            put(im, x, y, c)
+    for x in range(32):
+        if x % 8 == 3: 
+            for y in range(32): put(im, x, y, (214, 176, 70))
+    return im
+
+def road_stone():
+    """城內石板路：灰白方石，縫隙深色。"""
+    rng = random.Random(67); im = Image.new("RGBA", (N, N), (170, 168, 172, 255))
+    for y in range(32):
+        for x in range(32):
+            c = _sh((176, 174, 178), rng.choice((-6, -2, 0, 3, 6)))
+            if y % 16 == 15 or (x + (8 if (y // 16) % 2 else 0)) % 16 == 15: c = _sh((176, 174, 178), -48)
+            elif y % 16 == 0 or (x + (8 if (y // 16) % 2 else 0)) % 16 == 0: c = _sh((176, 174, 178), 14)
+            put(im, x, y, c)
+    return im
+
+
 def main():
     sheet = Image.new("RGBA", (COUNT * N, N), (0, 0, 0, 0))
     tiles = {1: sand((198, 166, 110), True), 2: water(), 3: tree_border(), 19: forest(), 20: mountain(), 31: grass(1),
@@ -812,6 +1010,10 @@ def main():
                   9: fence(), 10: well(), 11: crate(), 12: barrel(), 13: flower_bed(), 14: stall(), 15: signpost(), 16: thatch_roof(), 17: haystack(), 18: bush()})
     for i, (cx, cy) in parts.items():
         tiles[i] = big.crop((cx * N, cy * N, cx * N + N, cy * N + N))
+    tiles.update({61: wall_front(), 62: wall_side(), 63: wall_tower(), 64: city_gate(), 65: hall_roof(), 66: road_stone(), 67: wall_body()})
+    vil = village_hd()
+    for i, (cx, cy) in {52: (0, 0), 53: (1, 0), 54: (2, 0), 55: (0, 1), 56: (1, 1), 57: (2, 1), 58: (0, 2), 59: (1, 2), 60: (2, 2)}.items():
+        tiles[i] = vil.crop((cx * N, cy * N, cx * N + N, cy * N + N))
     for i, t in tiles.items():
         sheet.paste(t, (i * N, 0))
     out = ROOT / "assets" / "tiles_hd.png"

@@ -1382,7 +1382,7 @@
           const sx = x * T - cam.x, sy = y * T - cam.y;
           if (sx < -T || sy < -T || sx > W || sy > H) continue;
           const tid = this.tileAt(x, y);
-          const under = (tid >= 26 && tid <= 30 || tid === 22 || tid >= 37 && tid <= 39) ? this.groundFor(x, y) : ((tid >= 9 && tid <= 15 || tid === 17 || tid === 18) ? this.decorGround(x, y) : -1);   // 城堡、擺設底下先鋪地面
+          const under = (tid >= 26 && tid <= 30 || tid === 22 || tid >= 37 && tid <= 39 || tid >= 52 && tid <= 60) ? this.groundFor(x, y) : ((tid >= 9 && tid <= 15 || tid === 17 || tid === 18) ? this.decorGround(x, y) : -1);   // 城堡、擺設底下先鋪地面
           if (under >= 0) { if (hd && hdIds[under]) wc.drawImage(E.images.tiles_hd, under * 32, 0, 32, 32, sx, sy, 16, 16); else wc.drawImage(E.images.tiles, under * 16, 0, 16, 16, sx, sy, 16, 16); }
           if (hd && hdIds[tid]) wc.drawImage(E.images.tiles_hd, tid * 32, 0, 32, 32, sx, sy, 16, 16);   // 大地圖：32px 高清地形
           else wc.drawImage(E.images.tiles, tid * 16, 0, 16, 16, sx, sy, 16, 16);
