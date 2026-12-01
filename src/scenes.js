@@ -201,6 +201,7 @@
     next() {
       const l = this.line();
       if (l.set) Object.assign(G.flags, l.set);
+      if (l.add) Object.keys(l.add).forEach(function (k) { G.flags[k] = (G.flags[k] || 0) + l.add[k]; });   // 數值旗標（例：民心）
       if (l.act) this.acts.push(l.act);
       this.i++; this.shown = 0; this.choosing = false;
       if (this.i >= this.lines.length) {
@@ -225,6 +226,7 @@
         if (E.hit.ok) {
           const ch = l.choices[this.choiceSel];
           Object.assign(G.flags, ch.set || {});
+          if (ch.add) Object.keys(ch.add).forEach(function (k) { G.flags[k] = (G.flags[k] || 0) + ch.add[k]; });
           if (ch.act) this.acts.push(ch.act);
           this.next();
         }
@@ -467,6 +469,7 @@
         wrap(q.hint || '', 22).forEach(function (ln, i) { E.text(c, ln, 20, y + i * 12, { size: 8, color: '#f4f4ff' }); });
         const n = D.mainQuest.indexOf(q);
         E.text(c, '主線進度：' + n + ' / ' + D.mainQuest.length, 20, 196, { size: 8, color: GREY });
+        if (typeof G.flags.ch7_mx === 'number' && !G.flags.ch7_end) E.text(c, '護民行軍　民心：' + G.flags.ch7_mx + ' 千人', 20, 184, { size: 8, color: '#9ef59e' });
       } else {
         const names = ['未接受', '進行中', '已完成', '可回報'], cols = [GREY, '#f4f4ff', '#6ac86a', GOLD];
         const ROWS = 8, qn = D.sideQuests.length, top = Math.max(0, Math.min(qn - ROWS, this.sel - 4));
@@ -1266,6 +1269,7 @@
       // 獎勵類動作可以和其他動作寫在同一個 act 裡
       const got = [];
       if (a.gold) { G.gold = (G.gold || 0) + a.gold; got.push(a.gold + '金'); }
+      if (a.scale) { const sg = Math.max(0, Math.round((G.flags[a.scale.flag] || 0) * a.scale.per)); G.gold = (G.gold || 0) + sg; got.push(sg + '金（依' + (a.scale.label || '數值') + '）'); }
       if (a.gear) a.gear.forEach(function (id) { G.addGear(id); got.push(D.equipment[id].name); });
       if (a.book) { G.flags['book_' + a.book] = true; G.autoBook(a.book); const bs = D.battle.skills[D.battle.bookSkills[a.book]]; got.push('兵書《' + D.battle.bookNames[a.book] + '》（全隊學會「' + bs.name + '」）'); }
       if (a.give) Object.keys(a.give).forEach(function (id) { G.items[id] = (G.items[id] || 0) + a.give[id]; got.push(D.battle.items[id].name + '×' + a.give[id]); });

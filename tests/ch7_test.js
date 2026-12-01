@@ -45,6 +45,23 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
     o.axes = ['hand_axe', 'iron_axe', 'steel_axe', 'fine_axe', 'wide_axe', 'jing_axe', 'weiyan_axe'].every(k => D.equipment[k] && D.equipment[k].wtype === '斧');
     o.axeShop = Object.keys(D.shops).filter(k => D.shopKinds[k] === 'weapon' && D.shops[k].some(i => D.equipment[i] && D.equipment[i].wtype === '斧')).length;
     o.shopItemsOk = Object.keys(D.shops).every(k => D.shops[k].every(i => D.equipment[i] || /^(herb|tonic|revive|smoke)/.test(i)));
+    // 批次2：四個戰場、NPC、劇情旗標、民心
+    const F = ['changban1', 'changban2', 'changban_bridge', 'hanjin'];
+    o.fields = F.map(id => { const m = D.maps[id], s = reach(m, m.start); return [id, !!m, m.warps.every(w => near(s, w.x, w.y)), (m.npcs || []).every(n => near(s, n.x, n.y)), (m.npcs || []).length]; });
+    const s7b = reach(w7, { x: 3, y: 24 });
+    o.fieldGates = F.map(id => { const g = w7.warps.find(w => w.to === id); return [id, !!g && near(s7b, g.x, g.y), !!g && D.worldBackfill[id] && D.worldTowns[id].world === 'world7']; });
+    o.dlg2 = []; F.concat(['dangyang']).forEach(t => D.maps[t].npcs.forEach(n => { if (!S[n.dialogue]) o.dlg2.push(n.id); (n.alts || []).forEach(a => { if (!S[a.dialogue]) o.dlg2.push(n.id + ':' + a.flag); }); }));
+    o.groups2 = ['c7boss2', 'c7boss3', 'c7boss4'].every(k => B.groups[k] && B.groups[k][0].every(e => B.enemies[e]));
+    o.bosses2 = ['caochun', 'xiahouen', 'chunyudao', 'wenpin7'].every(k => B.enemies[k] && B.enemies[k].hist && B.enemies[k].boss);
+    o.mq2 = ['ch7_march', 'ch7_cc_down', 'ch7_cb_go', 'ch7_zy_down', 'ch7_br_down', 'ch7_end'].every(f => D.mainQuest.some(q => q.done === f && D.maps[q.world] && D.townIds.indexOf(q.to) >= 0));
+    // 劇情對話：把整段對話的 set / add / act 跑一遍，確認旗標接得起來
+    const play = (key, flags, pick) => { (S[key] || []).forEach(l => { if (l.set) Object.assign(flags, l.set); if (l.add) Object.keys(l.add).forEach(k => { flags[k] = (flags[k] || 0) + l.add[k]; }); if (l.choices) { const c = l.choices[pick || 0]; Object.assign(flags, c.set || {}); if (c.add) Object.keys(c.add).forEach(k => { flags[k] = (flags[k] || 0) + c.add[k]; }); } if (l.act && l.act.flag) flags[l.act.flag] = true; }); };
+    const fl = {};
+    ['c7_dyelder', 'c7_march'].forEach(k => play(k, fl, 0)); o.mx0 = fl.ch7_mx; o.p1 = !!fl.ch7_p1 && !!fl.ch7_march;
+    ['c7_caochun', 'c7_cc_after'].forEach(k => play(k, fl, 0)); o.full = !!fl.ch7_p2 && !!fl.ch7_cb_go;
+    ['c7_mifuren', 'c7_xiahouen', 'c7_wenpin', 'c7_wenpin_after'].forEach(k => play(k, fl, 0)); o.flow = !!fl.ch7_adou && !!fl.ch7_zy_down && !!fl.ch7_br_down && !!fl.ch7_hj_go;
+    play('c7_liuqi', fl, 0); o.endFlag = !!fl.ch7_end;
+    const fl2 = {}; ['c7_dyelder', 'c7_march'].forEach(k => play(k, fl2, 2)); o.mxLow = fl2.ch7_mx;
     // 蔡瑁一戰
     o.boss = B.groups.c7boss1[0].every(e => B.enemies[e]);
     o.bossCommon = ['caimao', 'wenpin'].every(e => B.enemies[e]);
@@ -65,6 +82,13 @@ const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 
   check('魏延：持斧、固定能力、技能、襄陽入隊', r.wy && r.wySkills && r.wyNpc);
   check('斧類裝備齊備且武器店有賣', r.axes && r.axeShop >= 5, r.axeShop);
   check('商店貨品都存在', r.shopItemsOk);
+  check('長坂坡四個戰場：走得通、NPC 都走得到', r.fields.every(f => f[1] && f[2] && f[3] && f[4] >= 1), r.fields);
+  check('大地圖上走得到四個戰場入口', r.fieldGates.every(f => f[1] && f[2]), r.fieldGates);
+  check('批次2 NPC 對話都存在', r.dlg2.length === 0, r.dlg2);
+  check('長坂坡編隊與敵將', r.groups2 && r.bosses2);
+  check('批次2 主線任務條目', r.mq2);
+  check('護民行軍：民心起始 100、全程護民、劇情旗標接得起來', r.mx0 === 100 && r.p1 && r.full && r.flow && r.endFlag, [r.mx0, r.p1, r.full, r.flow, r.endFlag]);
+  check('輕裝先行民心 40', r.mxLow === 40, r.mxLow);
   check('襄陽守將編隊', r.boss && r.bossCommon);
   check('主線任務條目', r.mq);
   check('新城鎮世界地圖回填旗標', r.backfill);

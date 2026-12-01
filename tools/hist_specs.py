@@ -71,6 +71,26 @@ def caocao_post(P):
     P.line([(34, 51), (38, 53)], (190, 140, 112), .8); P.line([(62, 51), (58, 53)], (190, 140, 112), .8)
     P.line([(41, 64), (44, 65.5)], (150, 64, 60), 1.0)
 
+def zhuge_post(P):
+    """綸巾：和諸葛貓妖同款的深綠高巾，金色束帶中央一顆翠玉，兩條巾尾垂在耳後；羽扇：右下角一把白羽扇。"""
+    cl = (40, 92, 68); cd = (26, 62, 46); ol = (14, 30, 24); gd = (214, 172, 84)
+    P.poly([(31, 38), (33, 18), (48, 10), (63, 18), (65, 38), (58, 32), (38, 32)], cl, ol)      # 巾身（高巾）
+    P.poly([(33, 18), (48, 10), (63, 18), (58, 23), (38, 23)], (66, 122, 92), None)             # 頂部受光
+    P.line([(40, 20), (41, 31)], cd, .8); P.line([(56, 20), (55, 31)], cd, .8)                 # 巾的摺痕
+    P.poly([(32, 31), (64, 31), (63, 37), (33, 37)], gd, ol)                                   # 金色束帶
+    P.ell(48, 34, 3, 3, (70, 190, 120), ol)                                                    # 翠玉
+    P.poly([(31, 36), (26, 54), (30, 60), (34, 46)], cl, ol); P.poly([(65, 36), (70, 54), (66, 60), (62, 46)], cl, ol)   # 巾尾
+    # 羽扇
+    hx, hy = 80, 94
+    P.line([(hx, hy), (hx - 2, hy - 12)], (120, 84, 52), 2.4)
+    feathers = [(-30, 30), (-16, 36), (0, 38), (16, 36), (30, 30)]
+    for dx, ln in feathers:
+        a = math.radians(dx)
+        ex, ey = hx - 2 + math.sin(a) * ln, hy - 12 - math.cos(a) * ln
+        P.poly([(hx - 2 - 3, hy - 13), (ex - 4, ey + 2), (ex, ey - 2), (ex + 4, ey + 2), (hx - 2 + 3, hy - 13)], (244, 244, 236), (150, 150, 140))
+    P.ell(hx - 2, hy - 12, 3, 3, (60, 120, 110), None)
+    P.line([(hx, hy + 1), (hx + 2, hy + 8)], (200, 60, 60), 1.2)                                # 扇柄末端的紅穗
+
 def dongzhuo_post(P):
     # 肥厚的臉：頰肉、眼袋、下巴肉褶與額頭油光
     sk = (206, 152, 112); dk = (150, 100, 74)
@@ -134,7 +154,7 @@ HIST = {
  "xuyou|許攸": S(bg=(70, 80, 56), armor=(100, 110, 70), trim=(220, 200, 110), head="guan", headc=(76, 84, 54), face="pointed", w=20, brow="raised", eye="wise", mouth="grin", nose="hawk", beard="goatee", stache="pencil", skin=SK[0], body="robe"),
  "zhanghe|張郃": S(bg=(52, 70, 80), armor=(76, 104, 116), trim=(220, 210, 160), head="helm_wing", headc=(64, 88, 100), face="long", w=22, brow="sword", eye="wise", mouth="smirk" if False else "flat", nose="sharp", beard="stache", stache="handle", skin=SK[1], body="armor"),
  "xushu|徐庶": S(bg=(52, 66, 84), armor=(70, 90, 110), trim=(210, 200, 150), head="jin", headc=(58, 76, 96), face="long", w=21, brow="calm", eye="wise", mouth="flat", nose="sharp", beard="goatee", skin=SK[0], body="robe"),
- "zhugeliang|諸葛亮": S(bg=(46, 84, 78), armor=(226, 226, 214), trim=(60, 120, 110), head="jin", headc=(60, 120, 110), face="long", w=21, brow="calm", eye="wise", mouth="flat", nose="normal", beard="goatee", skin=SK[0], body="robe"),
+ "zhugeliang|諸葛亮": S(post=zhuge_post, bg=(46, 84, 78), armor=(226, 226, 214), trim=(60, 120, 110), head="band", headc=(26, 62, 46), face="long", w=21, brow="calm", eye="wise", mouth="flat", nose="normal", beard="goatee", skin=SK[0], body="robe"),
  "xiahoudun|夏侯惇": S(bg=(40, 48, 90), armor=(50, 62, 110), trim=(210, 200, 130), head="helm_plume", headc=(40, 50, 92), plume=(190, 60, 50), face="square", w=26, brow="thick", eye="fierce", mouth="frown", nose="big", beard="stache", stache="std", skin=SK[2], body="armor", patch=True),
  "yujin|于禁": S(bg=(60, 66, 90), armor=(84, 92, 120), trim=(200, 200, 214), head="helm_dome", headc=(66, 74, 100), face="long", w=23, brow="thick", eye="narrow", mouth="flat", nose="sharp", beard="stache", stache="std", skin=SK[1], body="armor"),
  "lidian|李典": S(bg=(52, 78, 66), armor=(90, 120, 104), trim=(220, 210, 150), head="helm_dome", headc=(70, 98, 84), face="long", w=21, brow="calm", eye="wise", mouth="flat", nose="normal", skin=SK[0], body="armor"),
@@ -142,6 +162,13 @@ HIST = {
  "ganning|甘寧": S(bg=(96, 40, 44), armor=(170, 60, 60), trim=(230, 200, 90), head="helm_plume", headc=(150, 50, 50), plume=(230, 200, 90), face="square", w=25, brow="thick", eye="fierce", mouth="grin", nose="big", skin=SK[2], body="armor"),
  "zhaoyun|趙雲": S(bg=(44, 62, 96), armor=(214, 218, 230), trim=(120, 160, 210), head="helm_plume", headc=(200, 206, 222), plume=(240, 240, 250), face="long", w=22, brow="thick", eye="fierce", mouth="flat", nose="sharp", skin=SK[1], body="armor"),
  "weiyan|魏延": S(bg=(70, 36, 36), armor=(150, 40, 40), trim=(210, 170, 70), head="helm_plume", headc=(60, 50, 50), plume=(210, 50, 50), face="square", w=24, brow="angry", eye="fierce", mouth="shout", nose="sharp", skin=SK[3], body="armor", beard="short"),
+ "caimao|蔡瑁": S(bg=(50, 70, 100), armor=(70, 100, 130), trim=GLD, head="guan", headc=(30, 40, 60), face="round", w=25, brow="thin", eye="narrow", mouth="smirk", nose="normal", skin=SK[0], body="lord", beard="goatee", stache="pencil"),
+ "wenpin|文聘": S(bg=(60, 80, 70), armor=(80, 110, 96), trim=(200, 190, 140), head="helm_dome", headc=(70, 90, 80), face="square", w=24, brow="thick", eye="calm", mouth="flat", nose="normal", skin=SK[2], body="armor", beard="short"),
+ "caochun|曹純": S(bg=(40, 44, 80), armor=(48, 54, 96), trim=(190, 190, 214), head="helm_plume", headc=(40, 46, 80), plume=(200, 60, 60), face="long", w=22, brow="sword", eye="fierce", mouth="flat", nose="sharp", skin=SK[1], body="armor"),
+ "xiahouen|夏侯恩": S(bg=(70, 50, 50), armor=(100, 70, 70), trim=(210, 170, 70), head="helm_dome", headc=(90, 60, 60), face="round", w=25, brow="raised", eye="wide", mouth="grin", nose="big", skin=SK[1], body="armor", stache="std"),
+ "chunyudao|淳于導": S(bg=(64, 60, 50), armor=(110, 100, 80), trim=(190, 180, 130), head="helm_horn", headc=(100, 90, 70), face="square", w=24, brow="angry", eye="fierce", mouth="shout", nose="hawk", skin=SK[3], body="armor", beard="full"),
+ "liuqi|劉琦": S(bg=(60, 70, 96), armor=(80, 96, 140), trim=(200, 200, 220), head="guan", headc=(40, 50, 90), face="pointed", w=21, brow="calm", eye="droop", mouth="frown", nose="normal", skin=SK[0], body="lord", stache="pencil"),
+ "mifuren|糜夫人": S(bg=(96, 70, 80), armor=(150, 96, 110), trim=(230, 200, 120), head="bun", headc=(40, 30, 36), face="round", w=22, brow="thin", eye="calm", mouth="smile", nose="normal", skin=SK[0], body="robe"),
  "huangzhong|黃忠": S(bg=(80, 66, 44), armor=(130, 96, 56), trim=(210, 190, 120), head="helm_dome", headc=(110, 80, 44), face="square", w=24, brow="calm", eye="wise", mouth="flat", nose="big", beard="full", beardc=(210, 210, 206), skin=SK[2], body="armor", age=1),
  "崔州平": S(bg=(70, 76, 58), armor=(120, 124, 96), trim=(200, 190, 140), head="jin", headc=(90, 96, 70), face="round", w=22, brow="calm", eye="wise", mouth="grin", nose="normal", beard="goatee", skin=SK[1], body="robe"),
  "黃承彥": S(bg=(80, 70, 56), armor=(146, 124, 90), trim=(210, 190, 130), head="jin", headc=(120, 96, 66), face="square", w=24, brow="calm", eye="wise", mouth="grin", nose="big", beard="full", beardc=(200, 200, 196), skin=SK[1], body="robe", age=1),

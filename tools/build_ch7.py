@@ -7,12 +7,12 @@ TOWNS = {'xiangyang7': (30, 12), 'dangyang': (24, 32), 'jiangling': (48, 38)}
 TOWN_NAME = {'xiangyang7': '襄陽城', 'dangyang': '當陽', 'jiangling': '江陵'}
 TIER = {'xiangyang7': 19, 'dangyang': 19, 'jiangling': 19}
 ROADS = [('xiangyang7', 'dangyang'), ('xiangyang7', 'jiangling'), ('dangyang', 'jiangling')]
-VILLAGES = {}
-VILLAGE_NAME = {}
-CAVES5 = {}
+VILLAGES = {'xianshan': (40, 24), 'handu': (52, 16), 'changban': (12, 31)}   # 峴山村、漢水渡村、長阪村
+VILLAGE_NAME = {'xianshan': '峴山村', 'handu': '漢水渡村', 'changban': '長阪村'}
+CAVES5 = {'cave14': (60, 30), 'cave15': (6, 42)}   # 鹿門山洞、長阪避難洞
 GATE = (2, 24)
-PASS_NEAR = {}
-PASS_NAME = {}
+PASS_NEAR = {'shankou7': (44, 36), 'guan7': (20, 20)}
+PASS_NAME = {'shankou7': '荊山山口', 'guan7': '章陵關'}
 PASS_SITES = {}
 GARRISON = {}
 SOLID = set('T~')
@@ -144,6 +144,9 @@ _ns['TOWN_SPEC'] = {
  'xiangyang7': dict(tpl='T2', deco=[(6, 5, 'Y'), (19, 6, 'Y'), (9, 8, 'X'), (14, 8, 'X'), (5, 11, 'f'), (13, 17, 'Y')]),
  'dangyang': dict(tpl='V', deco=[(2, 8, 'Y'), (21, 8, 'Y'), (7, 16, 'f'), (16, 16, 'f')]),
  'jiangling': dict(tpl='T2', deco=[(3, 7, 'Y'), (20, 7, 'Y'), (5, 11, 'X'), (18, 17, 'X'), (12, 8, 'f')]),
+ 'xianshan': dict(tpl='V', deco=[(2, 6, 'X'), (21, 6, 'X'), (6, 17, 'Y'), (17, 17, 'Y'), (12, 8, 'f')]),
+ 'handu': dict(tpl='V', deco=[(3, 7, 'Y'), (20, 7, 'Y'), (5, 11, 'X'), (18, 17, 'X')]),
+ 'changban': dict(tpl='V', deco=[(2, 8, 'Y'), (21, 8, 'Y'), (7, 16, 'f'), (16, 16, 'f')]),
 }
 make_town = _ns['make_town']; doors_of = _ns['doors_of']
 
@@ -152,7 +155,20 @@ import re
 _wsrc = open('tools/build_world.py').read()
 _cns = {'random': random, 'collections': collections, 'json': json, 're': re}
 exec(_wsrc[_wsrc.index('CW, CH = 32, 26'):_wsrc.index('CAVE_FLOORS = {}')], _cns)
-CAVE_SPEC5 = {}
+CAVE_SPEC5 = {
+ 'cave14': dict(name='鹿門山洞', enc='field19', bossName='王威', bossSprite=45, seed=214, guard=('山洞哨兵', 2), guard2=('洞中頭目', 3),
+   chests=[[('c14c', dict(item={'herb3': 6, 'tonic3': 5})), ('c14e', dict(gold=8800))], [('c14a', dict(gold=9400)), ('c14f', dict(item={'herb3': 6, 'revive': 3}))],
+           [('c14b', dict(gear=['lm_helm'])), ('c14d', dict(gear=['lm_boots'])), ('c14g', dict(gold=8600))]],
+   npc_flag='cave14_sp_done', npc=('採藥的隱士', 10, 'cave14_sp')),
+ 'cave15': dict(name='長阪避難洞', enc='field19', bossName='鍾縉', bossSprite=47, seed=215, guard=('曹軍哨兵', 2), guard2=('洞中小頭目', 3),
+   chests=[[('c15c', dict(item={'herb3': 6, 'tonic3': 5})), ('c15e', dict(gold=9000))], [('c15a', dict(gold=9600)), ('c15f', dict(item={'revive': 3, 'tonic3': 6}))],
+           [('c15b', dict(gear=['cb_armor'])), ('c15d', dict(gear=['cb_boots'])), ('c15g', dict(gold=8800))]],
+   npc_flag='cave15_sp_done', npc=('躲藏的百姓', 6, 'cave15_sp')),
+}
+_cns['CAVE_TEXT'].update({
+ 'cave14': dict(tablet='「鹿門」——石壁上刻著：「采藥去，不問世事。」字跡蒼老，像是一位隱士留的。', statue='一尊蒙塵的老者像，供桌上擺著一把舊鋤頭。'),
+ 'cave15': dict(tablet='「長阪」——石壁上用炭寫了許多名字，一個名字一道劃痕，不知是百姓還是兵卒留的。', statue='一尊被煙燻黑的土地公像，腳邊放著一隻孩子的小鞋。')})
+_cns['SECRET'].update({'cave14': ('lm_charm', 1), 'cave15': ('cb_charm', 1)})
 CAVE_FLOORS = {}
 for _k in CAVES5:
     _cns['CAVE_SPEC'][_k] = CAVE_SPEC5[_k]; CAVE_SPEC5[_k]['_k'] = _k
