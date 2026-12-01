@@ -377,7 +377,7 @@ CI 使用 Node.js 22。Playwright 需安裝 Chromium 才能執行瀏覽器測試
 - 已寫入程式（未升版）：docs/CHAPTER8_PLAN.md；東吳 13 將美術（tools/recruit_chars.py RC、char_styles.py、party_chars.json、hist_specs.py；地圖／戰鬥列 80–92、畫像 205–217）；data/wu.js（角色、計謀、軍師計；六項寫在 D.wuSix，由 stats_v62.js 併入 fixedStats）。index.html 已載入 wu.js。
 - 尚未做：world8 地圖、劇情、入隊事件、東吳將專屬武器。
 
-## v0.68.0：城池新版面＋趙雲孔明計謀＋村莊圖＋東吳 13 將資料（2026-12-02 發布）
+## v0.68.1（v0.68.0 的 CI 因 yingchuan_test 用舊城座標失敗，改 ?oldtowns；注意 /tmp/run3.sh 會略過 yingchuan，升版前要另外跑）／v0.68.0：城池新版面＋趙雲孔明計謀＋村莊圖＋東吳 13 將資料（2026-12-02 發布）
 - 偵察「攻擊」改整數（src/scout_info.js）。孔明計謀 6→12 招、軍師計 2→4 招（data/ch6.js）。趙雲計謀強化＋新增 5 招（data/ch7.js：龍膽槍 2.8、百鳥 1.3、七進七出 0.85×7；新增常山龍吟、血染征袍、一身是膽、槍挑曹營、青釭奪命）。
 - 大地圖村莊改畫村莊圖：tools/build_hd_tiles.py village_hd()，圖塊 52–60、代號 1–9，data/village_tiles.js 把名字以「村」結尾的地點換圖（城池仍用城圖）。
 - 城池新版面：32×28、外圍城牆（圖塊 61–67：牆、側牆、角樓、城門、內政屋瓦、石板路、牆身）、中央大內政屋（官府，進去有太守／書吏／衛兵，每城 `<id>_hall`）、街道連城門、房屋沿街、擺設有 5 種主題；每城以名稱當種子，格局固定但彼此不同。data/town_layout.js 最後載入，執行期把 33 座城的舊 24×20 地圖搬到新版面（人物、房屋門、告示、寶箱、室內出口、世界地圖進城點、支線座標都會跟著改）；村莊、關口、戰場、渡口不動。?oldtowns 網址參數可停用（舊測試 ch2c/ch3/ch4/story/play/battle/houses 用）。

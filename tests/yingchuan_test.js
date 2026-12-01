@@ -1,6 +1,6 @@
 // 中原篇（一）潁川・長社・波才：地圖資料檢查、劇情流程、縱火戰場事件
 const { chromium } = require('playwright');
-const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
+const URL = 'file://' + require('path').resolve(__dirname, '../index.html') + '?oldtowns';
 let pass = 0, fail = 0;
 const check = (n, ok, x) => { (ok ? pass++ : fail++); console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? '  -> ' + JSON.stringify(x) : '')); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
