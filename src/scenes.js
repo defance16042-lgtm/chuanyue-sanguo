@@ -820,22 +820,22 @@
       slots.forEach(function (k, i) {
         const sel = i === this.slot, y = 36 + i * 14, it = eq[k] && D.equipment[eq[k]];
         E.text(c, (sel ? '▶ ' : '　') + D.slots[k], 20, y, { size: 9, color: sel ? GOLD : '#f4f4ff' });
-        E.text(c, it ? it.name : '－', 68, y, { size: 9, color: sel ? GOLD : '#f4f4ff' });
+        E.text(c, it ? it.name + (D.weaponGrow && D.weaponGrow[eq[k]] ? ' Lv' + G.weaponLevel(eq[k]) : '') : '－', 68, y, { size: 9, color: sel ? GOLD : '#f4f4ff' });
       }, this);
       STAT_ROWS.forEach(function (r, i) { statCell(c, m, r[0], r[1], 150, 34 + i * 11, '#f4f4ff'); });
       if (this.mode === 'pick') {
         const list = this.cands(), slot = slots[this.slot], cur = eq[slot] && D.equipment[eq[slot]];
         E.text(c, '背包（' + D.slots[slot] + '）', 20, 112, { size: 8, color: GOLD });
-        const rows = list.map(function (id) { return { id: id, name: D.equipment[id].name + ' ×' + G.equipInv[id] }; }).concat([{ id: null, name: '卸下' }]);
+        const rows = list.map(function (id) { return { id: id, name: D.equipment[id].name + (D.weaponGrow && D.weaponGrow[id] ? ' Lv' + G.weaponLevel(id) : '') + ' ×' + G.equipInv[id] }; }).concat([{ id: null, name: '卸下' }]);
         const top = Math.max(0, Math.min(this.sel - 3, rows.length - 6));
         rows.slice(top, top + 6).forEach(function (r, k) {
           const i = top + k, sel = i === this.sel, y = 124 + k * 11;
           E.text(c, (sel ? '▶ ' : '　') + r.name, 20, y, { size: 8, color: sel ? GOLD : '#f4f4ff' });
         }, this);
         // 預覽：與目前裝備的能力差
-        const pick = rows[this.sel], nw = pick && pick.id ? D.equipment[pick.id] : null;
+        const pick = rows[this.sel], nw = pick && pick.id ? D.equipment[pick.id] : null, nwM = pick && pick.id ? G.itemMods(pick.id) : {}, curM = cur ? G.itemMods(eq[slot]) : {};
         const diffs = [];
-        STAT_ROWS.forEach(function (r) { const d = ((nw && nw.mods[r[0]]) || 0) - ((cur && cur.mods[r[0]]) || 0); if (d) diffs.push({ t: r[1] + (d > 0 ? '+' : '') + d, up: d > 0 }); });
+        STAT_ROWS.forEach(function (r) { const d = (nwM[r[0]] || 0) - (curM[r[0]] || 0); if (d) diffs.push({ t: r[1] + (d > 0 ? '+' : '') + d, up: d > 0 }); });
         diffs.forEach(function (d, i) { E.text(c, d.t, 150, 124 + i * 11, { size: 8, color: d.up ? '#8affa0' : '#ff7a6a' }); });
         if (nw) E.text(c, (nw.wtype ? '【' + nw.wtype + '】' : '') + nw.desc, 20, 192, { size: 7, color: GREY });
         E.text(c, '確認裝備　返回', 150, 196, { size: 7, color: GREY });

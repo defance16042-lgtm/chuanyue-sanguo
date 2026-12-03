@@ -40,7 +40,7 @@
   function unitFromEnemy(id, i) {
     const e = B.enemies[id];
     const GB = B.generalBoost || { boss: { hp: 1, atk: 1.12, int: 1.1, def: 1.03 }, gen: { hp: 1.1, atk: 1.25, int: 1.15, def: 1.05 } };
-    const gb = e.boss ? GB.boss : e.eSkills ? GB.gen : { hp: 1, atk: 1, int: 1, def: 1 };   // 將領：兵力、攻、智、防都更強
+    const gb = e.boss ? GB.boss : e.eSkills ? GB.gen : (GB.mob || { hp: 1, atk: 1, int: 1, def: 1 });   // 將領：兵力、攻、智、防都更強
     const H6 = e.hist, eh = Math.round(e.hp * gb.hp), ea = Math.round(e.atk * gb.atk), ei = Math.round((e.int != null ? e.int : e.atk) * gb.int), ed = Math.round(e.def * gb.def) + (H6 ? Math.round(H6.grd / 25) : 0);   // 敵將的守備也算進防禦
     const SCL = root.Game && root.Game.SC || { spd: 8, luck: 8, lead: 2.55 };
     return { side: 'enemy', idx: i, id: id, name: e.name, hp: eh, hpMax: eh, tp: 999, tpMax: 999, eSkills: e.eSkills || null,

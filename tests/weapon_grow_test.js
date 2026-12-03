@@ -1,0 +1,42 @@
+// 劉備、關羽、張飛專屬武器成長：吸經驗升級、能力隨等級增加、存檔保留、裝備畫面顯示等級
+const { chromium } = require('playwright');
+const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
+let pass = 0, fail = 0;
+const check = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? ' -> ' + JSON.stringify(x) : '')); };
+(async () => {
+  const br = await chromium.launch(), page = await br.newPage();
+  await page.route('https://raw.githubusercontent.com/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"version":"0.0.0"}' }));
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto(URL); await page.waitForTimeout(600);
+  const r = await page.evaluate(() => {
+    const D = DATA, G = Game, o = {};
+    G.newGame && G.newGame(); G.flags = G.flags || {};
+    const m = G.makeMember('guanyu'); m.equip = { weapon: 'qinglong' }; G.equipInv.qinglong = 0;
+    o.lv1 = G.weaponLevel('qinglong');
+    const p1 = G.bonus(m, 'pow');
+    o.up = G.addWeaponExp('qinglong', 10000) > 1;
+    o.lvA = G.weaponLevel('qinglong');
+    const p2 = G.bonus(m, 'pow'); o.powUp = p2 > p1;
+    o.lead = G.bonus(m, 'lead'); o.leadBase = D.equipment.qinglong.mods.lead; o.leadUp = o.lead > o.leadBase;
+    G.addWeaponExp('qinglong', 5000000); o.max = G.weaponLevel('qinglong') === D.weaponGrow.MAXLV;
+    o.maxPow = G.itemMods('qinglong').pow;
+    o.snap = (JSON.parse(JSON.stringify(G.snapshot())).flags || {}).wx_qinglong > 0;
+    o.others = ['serpent', 'twin_swords'].every(k => D.weaponGrow[k] && G.weaponLevel(k) === 1);
+    o.nonGrow = G.itemMods('hunt_bow') && JSON.stringify(G.itemMods('hunt_bow')) === JSON.stringify(D.equipment.hunt_bow.mods);
+    o.need = [2, 10, 30, 60].map(l => D.weaponGrow.need(l));
+    return o;
+  });
+  console.log(JSON.stringify(r));
+  check('專屬武器一開始是 Lv1', r.lv1 === 1);
+  check('吸收經驗後升級', r.up && r.lvA > 1, r.lvA);
+  check('升級後攻擊力增加', r.powUp);
+  check('升級後其他能力（統率）也增加', r.leadUp, [r.lead, r.leadBase]);
+  check('等級上限 60，滿級攻擊力夠用', r.max && r.maxPow > 150, r.maxPow);
+  check('成長經驗存在存檔的 flags 裡', r.snap);
+  check('三把專屬武器都有成長設定', r.others);
+  check('一般裝備不受影響', r.nonGrow);
+  check('經驗門檻遞增且不會太高', r.need[0] < r.need[1] && r.need[3] < 1200000, r.need);
+  check('沒有 JS 錯誤', errors.length === 0, errors.slice(0, 2));
+  console.log(pass + ' passed, ' + fail + ' failed');
+  await br.close(); process.exit(fail ? 1 : 0);
+})();

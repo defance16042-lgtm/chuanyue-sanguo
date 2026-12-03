@@ -49,13 +49,16 @@
   SK.zhuge_c = { name: '博望火計', tp: 10, allTp: 15, kind: 'tact', target: 'one', choice: true, power: 4.0, allPower: 2.4, fx: 'fire', replaces: 'zhuge_a' };
   SK.zhuge_f = { name: '天火燎原', tp: 20, kind: 'tact', target: 'all', power: 3.8, fx: 'fire' };
   B.charSkills.xushu = ['xushu_a', [3, 'xushu_b'], [8, 'xushu_c'], [14, 'xushu_d']];
-  B.charSkills.zhugeliang = ['zhuge_a', [4, 'zhuge_b'], [6, 'zhuge_g'], [10, 'zhuge_c'], [12, 'zhuge_h'], [15, 'sx_reflect'], [17, 'zhuge_i'], [20, 'sx_seal'], [22, 'zhuge_j'], [24, 'zhuge_k'], [26, 'zhuge_l'], [28, 'zhuge_f'], [30, 'zhuge_m']];
+  B.charSkills.zhugeliang = ['zhuge_a', [4, 'zhuge_b'], [6, 'zhuge_g'], [8, 'zhuge_n'], [10, 'zhuge_c'], [12, 'zhuge_h'], [15, 'sx_reflect'], [17, 'zhuge_i'], [19, 'zhuge_o'], [20, 'sx_seal'], [22, 'zhuge_j'], [24, 'zhuge_k'], [25, 'zhuge_p'], [26, 'zhuge_l'], [28, 'zhuge_f'], [30, 'zhuge_m']];
   SK.zhuge_g = { name: '錦囊妙計', tp: 7, kind: 'heal', target: 'allAlly', power: 2.6, fx: 'heal' };
   SK.zhuge_h = { name: '借東風', tp: 9, kind: 'buff', target: 'allAlly', stat: 'spd', mult: 1.5, turns: 4, fx: 'wind', extra: { stat: 'atk', mult: 1.15 } };
   SK.zhuge_i = { name: '草船借箭', tp: 4, kind: 'tpgive', target: 'ally', power: 0.7, fx: 'orb' };
   SK.zhuge_j = { name: '七星續命', tp: 14, kind: 'revive', target: 'deadAlly', pct: 0.7, fx: 'revive' };
   SK.zhuge_k = { name: '水淹七軍', tp: 14, kind: 'tact', target: 'all', power: 2.9, fx: 'water' };
   SK.zhuge_l = { name: '迷魂幻陣', tp: 12, kind: 'stun', target: 'all', turns: 1, fx: 'mist' };
+  SK.zhuge_n = { name: '火燒藤甲', tp: 7, kind: 'tact', target: 'one', power: 4.6, fx: 'fire' };
+  SK.zhuge_o = { name: '天雷奇門', tp: 12, kind: 'tact', target: 'one', power: 6.4, fx: 'thunder' };
+  SK.zhuge_p = { name: '火燒連營', tp: 16, kind: 'tact', target: 'one', power: 9.0, fx: 'fire' };
   SK.zhuge_m = { name: '七擒七縱', tp: 16, kind: 'debuff', target: 'all', stat: 'atk', mult: 0.55, turns: 4, fx: 'roar' };
   B.advisorSkills.xushu = [[1, 'adv_xushu_a']];
   B.advisorSkills.zhugeliang = [[1, 'adv_zhuge_a'], [10, 'adv_zhuge_b'], [16, 'adv_zhuge_c'], [22, 'adv_zhuge_d']];

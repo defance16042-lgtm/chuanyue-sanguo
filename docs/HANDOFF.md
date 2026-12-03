@@ -395,3 +395,11 @@ CI 使用 Node.js 22。Playwright 需安裝 Chromium 才能執行瀏覽器測試
 - 第九章批次 1–2（data/ch9.js、ch9b.js、ch9world.js；tools/build_ch9.py）：南郡之戰、一氣周瑜、借荊州、荊南四郡、黃忠入隊。見 docs/CHAPTER9_PLAN.md。world9 入口在 world8 (62,24)，需 ch8_win。
 - 注意：ch8b 的敵將 id 'caizhong8' 避開第七章 'caizhong'；ch9 敵將 'caoren9' 等同理。tools/sim_ch3.js 補了 location。
 - 待做：第九章批次 3（甘露寺招親、孫尚香、龐統、二氣三氣周瑜、周瑜之死、村洞山口關口支線）。c9boss2 約 52%、c9boss4/6 約 70% 勝率（Lv84 模擬），可再調。
+
+## v0.69.1 內含（2026-12-03）
+- data/weapon_grow.js＋src/game.js（weaponExp/weaponLevel/addWeaponExp/itemMods）＋battle_scene.js（勝利後武器吸經驗）＋scenes.js（裝備畫面顯示 Lv、預覽用 itemMods）：劉關張專屬武器成長。經驗存 flags['wx_<id>']；門檻 need(lv)=25·lv^2.6，Lv1–60。tests/weapon_grow_test.js。
+- data/skill_boost.js：我方 phys/tact 計謀威力單體×1.3、全體×1.2（只動 charSkills/advisorSkills 裡的）。孔明新增 zhuge_n/o/p；魏延 wy_e..i、adv_weiyan_b/c。
+- data/balance_v60.js generalBoost：boss def×1.3 等；mob 新增一組。src/battle_logic.js 對非將領敵人套用 GB.mob。
+- src/battle_scene.js autoAction：攻擊計謀 0.9、補血 0.55、輔助 0.25、攻擊池含 phys。
+- data/chest_mix.js：純金錢寶箱 → 金錢×0.3＋道具（依金額分級）＋部分裝備；陶罐同理。
+- 待做：第九章批次 3（甘露寺招親、孫尚香、二氣三氣周瑜、周瑜之死、龐統）；第九章村洞山口關口支線。

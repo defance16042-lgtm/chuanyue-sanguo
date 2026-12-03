@@ -46,12 +46,19 @@
   D.terrainHome.weiyan = 'mountain';
   Object.keys(CH).forEach(function (id) { D.characters[id] = CH[id]; D.applyTerrain(id, CH[id], true); });
   const SK = B.skills;
-  SK.wy_a = { name: '大斧劈山', tp: 3, kind: 'phys', target: 'one', power: 2.2, fx: 'cross' };
+  SK.wy_a = { name: '大斧劈山', tp: 3, kind: 'phys', target: 'one', power: 2.6, fx: 'cross' };
   SK.wy_b = { name: '反骨怒吼', tp: 5, kind: 'buff', target: 'self', stat: 'atk', mult: 1.5, turns: 3, fx: 'rage' };
   SK.wy_c = { name: '旋風斧', tp: 8, kind: 'phys', target: 'all', power: 0.95, fx: 'whirl' };
   SK.wy_d = { name: '子午奇襲', tp: 14, kind: 'phys', target: 'one', power: 0.7, fx: 'bloodslash', hits: 4, leech: 0.25 };
-  B.charSkills.weiyan = ['wy_a', [3, 'wy_b'], [8, 'wy_c'], [16, 'wy_d']];
-  B.advisorSkills.weiyan = [[1, 'adv_weiyan_a']];
+  SK.wy_e = { name: '長沙斬將', tp: 6, kind: 'phys', target: 'one', power: 3.4, fx: 'bloodslash', leech: 0.15 };
+  SK.wy_f = { name: '拒敵十萬', tp: 8, kind: 'buff', target: 'self', stat: 'def', mult: 1.6, turns: 3, fx: 'up_b', extra: { stat: 'atk', mult: 1.2 } };
+  SK.wy_g = { name: '裂地開山', tp: 11, kind: 'phys', target: 'all', power: 1.5, fx: 'whirl' };
+  SK.wy_h = { name: '漢中鎮守', tp: 12, kind: 'buff', target: 'allAlly', stat: 'def', mult: 1.35, turns: 4, fx: 'up_r', extra: { stat: 'atk', mult: 1.2 } };
+  SK.wy_i = { name: '反骨絕斬', tp: 18, kind: 'phys', target: 'one', power: 6.2, fx: 'execute', lowBonus: 1.8 };
+  B.charSkills.weiyan = ['wy_a', [3, 'wy_b'], [6, 'wy_e'], [8, 'wy_c'], [12, 'wy_f'], [16, 'wy_d'], [20, 'wy_g'], [24, 'wy_h'], [28, 'wy_i']];
+  B.advisorSkills.weiyan = [[1, 'adv_weiyan_a'], [10, 'adv_weiyan_b'], [20, 'adv_weiyan_c']];
+  SK.adv_weiyan_b = { name: '拒敵令', tp: 8, kind: 'buff', target: 'allAlly', stat: 'def', mult: 1.3, turns: 4, fx: 'up_b' };
+  SK.adv_weiyan_c = { name: '奇兵突擊', tp: 10, kind: 'debuff', target: 'all', stat: 'def', mult: 0.75, turns: 3, fx: 'roar' };
   SK.adv_weiyan_a = { name: '子午奇謀', tp: 6, kind: 'buff', target: 'allAlly', stat: 'atk', mult: 1.35, turns: 4, fx: 'up_r' };
   // 六項能力 [228,110,190,165,110,150] 寫在 stats_v62.js 的 D.fixedStats（那支檔案會整個重設）
 

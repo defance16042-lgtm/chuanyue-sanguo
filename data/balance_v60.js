@@ -2,7 +2,7 @@
 (function () {
   const D = window.DATA, B = D.battle, SK = B.skills;
   // 將領進場加成：頭目原本就調過強度，只小幅加強；無名將領（帶計謀的）加成較大
-  B.generalBoost = { boss: { hp: 1, atk: 1.12, int: 1.1, def: 1.03 }, gen: { hp: 1.1, atk: 1.25, int: 1.15, def: 1.05 } };
+  B.generalBoost = { boss: { hp: 1.1, atk: 1.2, int: 1.18, def: 1.3 }, gen: { hp: 1.15, atk: 1.32, int: 1.2, def: 1.28 }, mob: { hp: 1, atk: 1.05, int: 1.05, def: 1.12 } };   // 12-03：玩家覺得敵將太弱、防禦太低，整體提高
   B.rematchRate = 0.12;     // 打倒過的將領殘部再度出現
   B.wildGenRate = 0.28;     // 一到兩位無名將領帶隊
   B.allGenRate = 0.07;      // 五位全是將領

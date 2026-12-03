@@ -26,6 +26,29 @@
     m.def = Math.round(m.hpMax * 0.08 + (m.grd || 0) / 25); return m;
   };
 
+  // ---- 專屬武器成長（劉備、關羽、張飛）：經驗存在 flags['wx_<武器id>'] ----
+  Game.weaponExp = function (id) { return Number((Game.flags || {})['wx_' + id]) || 0; };
+  Game.weaponLevel = function (id) {
+    const g = D.weaponGrow; if (!g || !g[id]) return 0;
+    const xp = Game.weaponExp(id); let lv = 1;
+    while (lv < g.MAXLV && xp >= g.need(lv + 1)) lv++;
+    return lv;
+  };
+  Game.addWeaponExp = function (id, amount) {
+    const g = D.weaponGrow; if (!g || !g[id] || !(amount > 0)) return 0;
+    const before = Game.weaponLevel(id); Game.flags['wx_' + id] = Game.weaponExp(id) + Math.round(amount);
+    return Game.weaponLevel(id) - before > 0 ? Game.weaponLevel(id) : 0;
+  };
+  // 一件裝備實際的能力（成長武器含等級加成）
+  Game.itemMods = function (id) {
+    const it = D.equipment[id]; if (!it) return {};
+    const mods = Object.assign({}, it.mods || {}), g = D.weaponGrow && D.weaponGrow[id];
+    if (g) {
+      const lv = Game.weaponLevel(id); mods.pow = (mods.pow || 0) + Math.round(g.pow * (lv - 1));
+      const n = Math.floor((lv - 1) / 4); if (n > 0) Object.keys(g.per4).forEach(function (k) { mods[k] = (mods[k] || 0) + g.per4[k] * n; });
+    }
+    return mods;
+  };
   // 裝備＋特性帶來的加成
   Game.bonus = function (m, key) {
     let v = 0;
@@ -34,7 +57,7 @@
     const eq = m.equip || {};
     Object.keys(eq).forEach(function (slot) {
       const it = eq[slot] && D.equipment[eq[slot]];
-      if (it && it.mods && it.mods[key]) v += it.mods[key];
+      if (it) { const md = Game.itemMods(eq[slot]); if (md[key]) v += md[key]; }
     });
     return v;
   };

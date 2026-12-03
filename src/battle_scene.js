@@ -225,6 +225,11 @@ const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', 
             self.lines.push(s);
             });
             BL.skillsFor(u.ref, G.flags).forEach(function (k) { if (before.indexOf(k.id) < 0) self.lines.push(u.ref.name + '習得計謀「' + k.name + '」！'); });
+            const wid = u.ref.equip && u.ref.equip.weapon;   // 專屬武器吸收經驗、成長
+            if (wid && D.weaponGrow && D.weaponGrow[wid]) {
+              const wup = G.addWeaponExp(wid, Math.round(v.share * 1.5));
+              if (wup) self.lines.push(D.equipment[wid].name + '吸收了戰鬥的力量，升到 Lv' + wup + '！');
+            }
           }
         });
         // 後備隊員（隊伍超過 5 人、沒上場的）也分到一半經驗
@@ -328,19 +333,19 @@ const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', 
         const rev = of(['revive']);
         if (dead.length && rev.length && roll < 0.6) return { type: 'skill', skill: rev[0].id, auto: true, target: dead[0] };
         const heals = of(['heal', 'hot']);
-        if (hurt.length && heals.length && Math.random() < 0.8) {
+        if (hurt.length && heals.length && Math.random() < 0.55) {
           const sk = heals[Math.floor(Math.random() * heals.length)];
           if (sk.choice) return { type: 'skill', skill: sk.id, auto: true, mode: hurt.length >= 2 ? 'all' : undefined, target: hurt[0] };
           return { type: 'skill', skill: sk.id, auto: true, target: hurt[0] };
         }
         const cure = of(['cleanse', 'rally']);
         if (cure.length && alive.some(function (u) { return u.confused > 0 || u.stun > 0 || u.dot; }) && Math.random() < 0.7) return { type: 'skill', skill: cure[0].id, auto: true, target: alive.filter(function (u) { return u.confused > 0 || u.stun > 0 || u.dot; })[0] };
-        const offense = of(['tact', 'dot', 'stun', 'confuse', 'debuff', 'discord', 'assassinate', 'defect', 'seal']).filter(function (k) {
+        const offense = of(['tact', 'phys', 'dot', 'stun', 'confuse', 'debuff', 'discord', 'assassinate', 'defect', 'seal']).filter(function (k) {
           return k.kind !== 'defect' || foesAlive.some(function (e) { return !e.boss; });
         }).filter(function (k) { return k.target === 'one' || k.target === 'all'; });
         const support = of(['buff', 'taunt', 'tpgive', 'reflect']).filter(function (k) { return k.target === 'allAlly' || k.target === 'self'; });
-        const pool = offense.concat(Math.random() < 0.35 ? support : []);
-        if (pool.length && Math.random() < 0.6) {
+        const pool = offense.concat(Math.random() < 0.25 ? support : []);
+        if (pool.length && Math.random() < (offense.length ? 0.9 : 0.5)) {
           const sk = pool[Math.floor(Math.random() * pool.length)];
           return { type: 'skill', skill: sk.id, auto: true, mode: sk.choice ? 'all' : undefined };
         }
