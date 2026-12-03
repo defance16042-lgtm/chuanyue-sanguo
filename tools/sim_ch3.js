@@ -1,6 +1,6 @@
 // 戰鬥平衡模擬：node tools/sim_battle.js [路線 force|wit] [野外戰鬥場數]
 const path = require('path');
-globalThis.window = globalThis;
+globalThis.window = globalThis; globalThis.location = globalThis.location || { search: '?oldtowns' };
 require('fs').readFileSync(require('path').resolve(__dirname, '../index.html'), 'utf8').match(/data\/[a-z0-9_]+\.js/g).forEach(f => require('../' + f));
 const BL = require('../src/battle_logic.js');
 

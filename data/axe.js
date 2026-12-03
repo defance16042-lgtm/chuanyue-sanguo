@@ -17,14 +17,23 @@
     E[a[0]] = { name: a[1], slot: 'weapon', wtype: '斧', mods: mods, price: a[3], desc: a[5] + '。' };
   });
   E.weiyan_axe = { name: '反骨大斧', slot: 'weapon', wtype: '斧', mods: { pow: 112, spd: 2 }, price: 0, desc: '魏延的大斧。據說他的後腦勺有塊骨頭長得特別，不過斧頭倒是長得很規矩。' };
-  // 各武器店依最高階的貨補上同級斧頭（只補最高兩級）
+  // 弓的後段階級（原本只到百鍊強弓 29，後面章節的武器店買不到好弓）
+  const BW = [['hunt_bow', 7], ['long_bow', 16], ['fine_bow', 29],
+    ['steel_bow', 40, 'steel_bow', '精鋼強弓', 1700, 1, '弓臂夾了精鋼片，拉開要用全身力氣'],
+    ['wide_bow', 50, 'wide_bow', '大角弓', 2600, 2, '整根牛角壓成的大弓，射程遠得嚇人'],
+    ['jing_bow', 58, 'jing_bow', '荊楚良弓', 3300, 2, '荊楚工匠的上等良弓，弦聲清脆']];
+  BW.forEach(function (b) { if (b.length > 3) E[b[0]] = { name: b[3], slot: 'weapon', wtype: '弓', mods: b[5] ? { pow: b[1], spd: b[5] } : { pow: b[1] }, price: b[4], desc: b[6] + '，連射兩箭。' }; });
+  // 各武器店依最高階的貨補上同級斧頭、弓（各只補最高兩級）
   const done = {};
   Object.keys(D.shops).forEach(function (id) {
     if (D.shopKinds[id] !== 'weapon') return;
-    const list = D.shops[id]; if (done[list.join()]) return; done[list.join()] = 1;
+    const list = D.shops[id];
     let mx = 0; list.forEach(function (k) { const it = E[k]; if (it && it.mods && it.mods.pow > mx) mx = it.mods.pow; });
     const fit = AX.filter(function (a) { return a[2] <= mx + 2; }).slice(-2);
     fit.forEach(function (a) { if (list.indexOf(a[0]) < 0) list.push(a[0]); });
+    // 弓也一樣：補上同級的最高兩級弓
+    const fitB = BW.filter(function (a) { return a[1] <= mx + 2; }).slice(-2);
+    fitB.forEach(function (a) { if (list.indexOf(a[0]) < 0) list.push(a[0]); });
   });
 
   // ================= 魏延（核心隊員，大斧） =================

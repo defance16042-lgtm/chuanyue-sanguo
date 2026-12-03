@@ -22,7 +22,9 @@
     const src = D.maps[mid]; if (src.world) return;
     (src.warps || []).forEach(function (w) {
       const t = inside[w.to]; if (!t || w.to === mid) return;
-      (D.doorLabels[mid] = D.doorLabels[mid] || []).push({ x: w.x, y: w.y, text: t });
+      const arr = (D.doorLabels[mid] = D.doorLabels[mid] || []);
+      if (arr.some(function (l) { return l.to === w.to && l.y === w.y && Math.abs(l.x - w.x) <= 1; })) return;   // 雙扇門只寫一個招牌
+      arr.push({ x: w.x, y: w.y, text: t, to: w.to });
     });
   });
   };

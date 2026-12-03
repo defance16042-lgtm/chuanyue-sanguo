@@ -186,9 +186,10 @@ const CMDS = ['攻擊', '計謀', '道具', '全體攻擊', '防禦', '逃跑', 
         const u = this.order[this.oi++];
         if (u.hp <= 0 || u.escaped) continue;
         this.actor = u;
-        const action = u.side === 'party' ? (this.plans[u.idx] || { type: 'attack' }) : BL.planEnemy(b, u);
+        const fresh = u.extraNow; u.extraNow = false;
+        const action = fresh ? (u.side === 'party' ? this.autoAction(u) : BL.planEnemy(b, u)) : (u.side === 'party' ? (this.plans[u.idx] || { type: 'attack' }) : BL.planEnemy(b, u));
         this.queue = BL.perform(b, u, action);
-        b.party.concat(b.enemies).forEach(function (x) { if (x.extraTurn) { x.extraTurn = false; if (x.hp > 0 && !x.escaped) self0.order.splice(self0.oi, 0, x); } });   // 號令再動：插在下一位之前
+        b.party.concat(b.enemies).forEach(function (x) { if (x.extraTurn) { x.extraTurn = false; if (x.hp > 0 && !x.escaped) { x.extraNow = true; self0.order.splice(self0.oi, 0, x); } } });   // 號令再動：插在下一位之前
         if (b.fled) { this.queue.push({ type: 'none' }); }
       }
       const ev = this.queue.shift();

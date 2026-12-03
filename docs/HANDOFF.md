@@ -384,3 +384,14 @@ CI 使用 Node.js 22。Playwright 需安裝 Chromium 才能執行瀏覽器測試
 - 舊存檔停在城內：沒有 layoutV:2 的存檔進入新版城會站到南門口。
 - 新測試 tests/town_layout_test.js。
 - 東吳 13 將批次 0 見上一節。
+
+## 進行中（未升版，v0.68.1 之後）
+- 弓、斧：每間武器店補最高兩階（新增精鋼強弓／大角弓／荊楚良弓），不再略過內容相同的店（data/axe.js）。店家招牌雙門只寫一個（data/doorlabels.js）。
+- 司馬法「號令」修正（src/battle_logic.js／battle_scene.js）：被號令的同伴「重新選招」再動一次（舊版會重複上一回合預定行動，目標可能已倒下），不能對自己，每人每回合限被號令一次。
+- 第八章批次 1：見 docs/CHAPTER8_PLAN.md。注意：tests/run3 腳本會略過 yingchuan，升版前要另外跑 tests/yingchuan_test.js。
+
+## v0.69.0 內含（2026-12-03）
+- 第八章批次 1–3（data/ch8.js、ch8b.js、ch8c.js、ch8world.js、ch8caves.js；tools/build_ch8.py）：見 docs/CHAPTER8_PLAN.md。含東吳 13 將入隊、赤壁各戰、三村兩洞山口水關、支線 q35–q38、兵書《孫臏兵法》《六韜》、專屬武器 13 把。
+- 第九章批次 1–2（data/ch9.js、ch9b.js、ch9world.js；tools/build_ch9.py）：南郡之戰、一氣周瑜、借荊州、荊南四郡、黃忠入隊。見 docs/CHAPTER9_PLAN.md。world9 入口在 world8 (62,24)，需 ch8_win。
+- 注意：ch8b 的敵將 id 'caizhong8' 避開第七章 'caizhong'；ch9 敵將 'caoren9' 等同理。tools/sim_ch3.js 補了 location。
+- 待做：第九章批次 3（甘露寺招親、孫尚香、龐統、二氣三氣周瑜、周瑜之死、村洞山口關口支線）。c9boss2 約 52%、c9boss4/6 約 70% 勝率（Lv84 模擬），可再調。

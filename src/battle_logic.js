@@ -119,6 +119,7 @@
 
   BL.endRound = function (b) {
     b.party.concat(b.enemies).forEach(function (u) {
+      u.rallied = false;
       Object.keys(u.buffs).forEach(function (k) { if (--u.buffs[k].turns <= 0) delete u.buffs[k]; });
       if (u.confused > 0) u.confused--;
       if (u.stun > 0) u.stun--;
@@ -346,7 +347,8 @@
         const h = Math.max(1, Math.round(t.hpMax * skill.pct)); t.hp = h; t.confused = 0; t.buffs = {}; t.defending = false; t.stun = 0; t.dot = null;
         resEv.push({ type: 'msg', text: t.name + '復活了！' }); resEv.push({ type: 'heal', target: t, amount: h, hpAfter: t.hp });
       } else if (kind === 'rally') {
-        t.extraTurn = true; resEv.push({ type: 'status', target: t, text: t.name + '奉令再動！' });   // 號令：同伴在這一步之後立刻再行動一次
+        if (t === a || t.rallied || t.hp <= 0) resEv.push({ type: 'msg', text: '號令沒有效果' });   // 不能對自己下令，也不能讓同一個人一回合被號令兩次
+        else { t.extraTurn = true; t.rallied = true; resEv.push({ type: 'status', target: t, text: t.name + '奉令再動！' }); }   // 號令：同伴在這一步之後立刻再行動一次（重新選招，不是重複上一招）
       } else if (kind === 'tpgive') {
         const g = Math.max(1, Math.min(Math.round(a.int * power0), t.tpMax - t.tp)); t.tp += g;
         resEv.push({ type: 'tp', target: t, amount: g });
@@ -505,7 +507,7 @@
       case 'cleanse': t = '解除' + who + '的混亂、震暈、中毒與能力下降' + (s.healPct ? '，並回復最大兵力的' + pc(s.healPct) : ''); break;
       case 'taunt': t = s.turns + '回合內敵人多半會攻擊自己，防禦提高' + pc(s.mult - 1); break;
       case 'revive': t = '讓' + who + '復活，兵力回復到最大的' + pc(s.pct); break;
-      case 'rally': t = '號令一名同伴，在這一步之後立刻再行動一次'; break;
+      case 'rally': t = '號令一名同伴，在這一步之後立刻重新選招再行動一次（不能對自己，每人每回合限一次）'; break;
       case 'tpgive': t = '把戰術點分給' + who + '，' + (s.target === 'allAlly' ? '每人' : '') + '約智力×' + s.power; break;
       default: t = '';
     }
